@@ -100,7 +100,6 @@
   background: #ffffff;
   border: 1px solid #0d0d0d;
   border-radius: 0;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
   z-index: 100;
   padding: 0;
 }
@@ -191,7 +190,6 @@
 .toggle-btn-specimen.is-active {
   background: #ffffff;
   color: #0d0d0d;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .toggle-btn-specimen svg {
@@ -394,7 +392,6 @@
 [data-theme="dark"] .toggle-btn-specimen.is-active {
   background: #333333;
   color: #ffffff;
-  box-shadow: 0 1px 3px rgba(255, 255, 255, 0.1);
 }
 
 [data-theme="dark"] .fchc-slider-input::-webkit-slider-runnable-track {

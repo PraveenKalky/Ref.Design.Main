@@ -52,15 +52,6 @@
   transition: background var(--transition-smooth, 0.25s ease);
 }
 
-/* Subtle backdrop shadow when scrolled */
-.skills-controls-sticky.is-stuck {
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-}
-
-[data-theme="dark"] .skills-controls-sticky.is-stuck {
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
-}
-
 .skills-controls-inner {
   max-width: 1440px;
   margin: 0 auto;
@@ -128,19 +119,17 @@
   padding: 0 14px;
   height: 36px;
   min-width: 240px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease;
   flex-shrink: 0;
   margin-left: auto;
 }
 
 .skills-search-wrapper:focus-within {
   border-color: rgba(0, 0, 0, 0.2);
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
 }
 
 [data-theme="dark"] .skills-search-wrapper:focus-within {
   border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
 }
 
 .skills-search-icon {

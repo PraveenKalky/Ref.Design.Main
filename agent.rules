@@ -19,3 +19,11 @@ For all modals and confirmation dialogs across Ref.Design:
 - **Action Button 12px Gap**: Action buttons with icons must use `display: inline-flex`, `align-items: center`, `justify-content: center`, with a **consistent 12px gap** between the icon and text to prevent collisions, stacking, or wrapping.
 - **Figma Smooth Corners**: All modals and CTA buttons must preserve Figma-style smooth corners (`corner-shape: squircle; -webkit-corner-shape: squircle`).
 
+**Zero Drop Shadows Rule (Strict)**
+
+Inspect and keep Ref.Design completely free of drop shadows:
+- **Zero Drop Shadows**: Never add `box-shadow`, `text-shadow`, `filter: drop-shadow()`, Tailwind shadow utilities (`shadow-*`), or equivalent shadow effects across default, hover, active, or focus states.
+- **Do NOT Replace with Borders/Outlines**: Strictly do not replace removed shadows with borders, outlines, or strokes.
+- **Preserve Fills, Spacing & Squircles**: Rely on existing background fills, surface contrast, typography, and Figma-style smooth corners (`corner-shape: squircle`). Never remove shadows from actual uploaded images or media.
+
+

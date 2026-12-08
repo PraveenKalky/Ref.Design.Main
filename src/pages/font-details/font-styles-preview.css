@@ -60,7 +60,6 @@
   width: 400px;
   height: 476px;
   flex-shrink: 0;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
 }
 
 .preview-box {
@@ -213,5 +212,4 @@
 [data-theme="dark"] .preview-box-container {
   background-color: #111111;
   border: 1px solid #222222;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
 }

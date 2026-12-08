@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Check, CaretDown, Sparkle, MagnifyingGlass, Plus, Star, ClipboardText } from '@phosphor-icons/react';
+import { Monitor, Tablet, Smartphone } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../../context/AuthContext';
 import { uploadWithProgress } from '../../../utils/uploadXHR';
@@ -602,6 +603,207 @@ function TagsDropdown({ value = [], onChange, isOpen: controlledOpen, onToggle, 
   );
 }
 
+function FormTagsDropdown({ value = [], onChange, placeholder = "dark mode, gradient, split layout" }) {
+  const [open, setOpen] = useState(false);
+  const [openUpwards, setOpenUpwards] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [customTags, setCustomTags] = useState([]);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    setSearchQuery('');
+    if (ref.current) {
+      const rect = ref.current.getBoundingClientRect();
+      const panelEl = ref.current.closest('.sud-panel');
+      const footerEl = panelEl?.querySelector('.sud-footer');
+      const bottomBoundary = footerEl 
+        ? footerEl.getBoundingClientRect().top 
+        : window.innerHeight;
+      const spaceBelow = bottomBoundary - rect.bottom;
+      if (spaceBelow < 240 && rect.top > 260) {
+        setOpenUpwards(true);
+      } else {
+        setOpenUpwards(false);
+      }
+    }
+  }, [open]);
+
+  const currentTagsList = Array.isArray(value) ? value : [];
+
+  const combinedTags = Array.from(new Set([
+    ...currentTagsList,
+    ...customTags,
+    ...DEFAULT_SECTION_TAGS,
+  ]));
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredTags = combinedTags.filter(t =>
+    !normalizedQuery || t.toLowerCase().includes(normalizedQuery)
+  );
+
+  const exactMatchExists = combinedTags.some(t => t.toLowerCase() === normalizedQuery);
+
+  const handleToggle = (tag) => {
+    if (currentTagsList.includes(tag)) {
+      onChange(currentTagsList.filter(t => t !== tag));
+    } else {
+      onChange([...currentTagsList, tag]);
+    }
+  };
+
+  const handleRemove = (tagToRemove) => {
+    onChange(currentTagsList.filter(t => t !== tagToRemove));
+  };
+
+  const handleCreate = (tagToCreate) => {
+    const trimmed = (tagToCreate || searchQuery).trim();
+    if (!trimmed) return;
+    const formatted = trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    if (!customTags.includes(formatted)) {
+      setCustomTags(prev => [...prev, formatted]);
+    }
+    if (!currentTagsList.includes(formatted)) {
+      onChange([...currentTagsList, formatted]);
+    }
+    setSearchQuery('');
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (normalizedQuery && !exactMatchExists) {
+        handleCreate(searchQuery);
+      } else if (filteredTags.length > 0) {
+        handleToggle(filteredTags[0]);
+      }
+    }
+  };
+
+  return (
+    <div className="sud-form-tags-container" ref={ref}>
+      <div
+        className={`sud-form-tags-trigger ${open ? 'is-open' : ''}`}
+        onClick={() => setOpen(prev => !prev)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setOpen(prev => !prev);
+          }
+        }}
+        role="button"
+        tabIndex={0}
+      >
+        <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" className="sud-input-icon">
+          <path d="M246.15,133.18,146.83,33.86A19.85,19.85,0,0,0,132.69,28H40A12,12,0,0,0,28,40v92.69a19.85,19.85,0,0,0,5.86,14.14l99.32,99.32a20,20,0,0,0,28.28,0l84.69-84.69A20,20,0,0,0,246.15,133.18Zm-98.83,93.17L52,131V52h79l95.32,95.32ZM104,88A16,16,0,1,1,88,72,16,16,0,0,1,104,88Z" />
+        </svg>
+
+        <div className="sud-form-tags-content">
+          {currentTagsList.length > 0 ? (
+            currentTagsList.map(tag => (
+              <span key={tag} className="sud-form-selected-pill">
+                <span>{tag}</span>
+                <span
+                  role="button"
+                  tabIndex={0}
+                  className="sud-form-selected-pill-remove"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemove(tag);
+                  }}
+                  title={`Remove ${tag}`}
+                >
+                  <X size={10} weight="bold" />
+                </span>
+              </span>
+            ))
+          ) : (
+            <span className="sud-form-tags-placeholder">{placeholder}</span>
+          )}
+        </div>
+
+        <CaretDown size={14} weight="bold" className={`sud-form-tags-caret ${open ? 'is-open' : ''}`} />
+      </div>
+
+      {open && (
+        <div className={`sud-form-tags-menu ${openUpwards ? 'open-upwards' : ''}`} role="dialog" aria-label="Tags selector">
+          {/* 1. Search Bar */}
+          <div className="sud-dropdown-search-wrap">
+            <MagnifyingGlass size={13} weight="bold" className="sud-search-icon" />
+            <input
+              type="text"
+              className="sud-dropdown-search-input"
+              placeholder="Search or create tag…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
+              autoFocus
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="sud-search-clear"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+              >
+                <X size={11} weight="bold" />
+              </button>
+            )}
+          </div>
+
+          {/* 2. Selectable Tags Cloud */}
+          <div className="sud-tags-cloud-scroll" style={{ maxHeight: '200px' }}>
+            <div className="sud-tags-cloud">
+              {normalizedQuery && !exactMatchExists && (
+                <button
+                  type="button"
+                  className="sud-tag-pill is-create"
+                  onClick={() => handleCreate(searchQuery)}
+                  title={`Create "${searchQuery.trim()}"`}
+                >
+                  <Plus size={11} weight="bold" />
+                  <span>Create &ldquo;{searchQuery.trim()}&rdquo;</span>
+                </button>
+              )}
+
+              {filteredTags.map(tag => {
+                const isSelected = currentTagsList.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    className={`sud-tag-pill ${isSelected ? 'is-selected' : ''}`}
+                    onClick={() => handleToggle(tag)}
+                  >
+                    {isSelected && <Check size={11} weight="bold" className="sud-tag-check" />}
+                    <span>{tag}</span>
+                  </button>
+                );
+              })}
+
+              {filteredTags.length === 0 && !normalizedQuery && (
+                <div className="sud-dropdown-empty">No tags available</div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function UploadQueueItem({ item, onRemove, onCategoryChange, onTitleChange, onTagsChange }) {
   const [activeDropdown, setActiveDropdown] = useState(null); // 'category' | 'tags' | null
 
@@ -898,8 +1100,9 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
   const [collectionTitle, setCollectionTitle] = useState('');
   const [collectionCategory, setCollectionCategory] = useState('Hero');
   const [collectionTags, setCollectionTags] = useState([]);
+  const [selectedDevice, setSelectedDevice] = useState('Desktop'); // 'Desktop' | 'Tablet' | 'Mobile'
   const [websiteUrl, setWebsiteUrl] = useState('');
-  const [tags, setTags] = useState('');
+  const [tags, setTags] = useState([]);
   const [description, setDescription] = useState('');
   const [isDragOver, setIsDragOver] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -910,9 +1113,10 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
   const fileInputRef = useRef(null);
   const cancelledRef = useRef(new Set());
 
+  const hasTags = Array.isArray(tags) ? tags.length > 0 : Boolean(tags?.trim?.());
   const isDirty = initialSection 
     ? true 
-    : (queue.length > 0 || websiteUrl.trim() || tags.trim() || description.trim() || collectionTitle.trim());
+    : (queue.length > 0 || websiteUrl.trim() || hasTags || description.trim() || collectionTitle.trim());
   const allDone = queue.length > 0 && queue.every(q => q.status === 'done' || q.status === 'error');
   const hasPublishable = queue.some(q => q.status === 'done' && q.imageUrl);
 
@@ -978,8 +1182,10 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
           isClassifying: false,
         }]);
       }
+      const initDev = initialSection.media?.[0]?.device || (Array.isArray(initialSection.tags) && initialSection.tags.find(t => ['Desktop', 'Tablet', 'Mobile'].includes(t))) || 'Desktop';
+      setSelectedDevice(initDev);
       setWebsiteUrl(initialSection.page_url || initialSection.website_url || '');
-      setTags(Array.isArray(initialSection.tags) ? initialSection.tags.join(', ') : (initialSection.tags || ''));
+      setTags(initTags);
       setDescription(initialSection.description || '');
       setErrorMsg('');
       setHasLoadedDraft(true);
@@ -991,12 +1197,14 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
           setHasLoadedDraft(true);
           return;
         }
+        const hasSavedTags = Array.isArray(saved.tags) ? saved.tags.length > 0 : Boolean(saved.tags?.trim?.());
         const hasItems = Array.isArray(saved.queue) && saved.queue.length > 0;
         const hasFields = Boolean(
           saved.websiteUrl?.trim() ||
-          saved.tags?.trim() ||
+          hasSavedTags ||
           saved.description?.trim() ||
-          saved.collectionTitle?.trim()
+          saved.collectionTitle?.trim() ||
+          saved.selectedDevice
         );
         if (hasItems || hasFields) {
           setQueue(saved.queue || []);
@@ -1005,8 +1213,12 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
           setCollectionTitle(saved.collectionTitle || '');
           setCollectionCategory(saved.collectionCategory || 'Hero');
           setCollectionTags(Array.isArray(saved.collectionTags) ? saved.collectionTags : []);
+          setSelectedDevice(saved.selectedDevice || 'Desktop');
           setWebsiteUrl(saved.websiteUrl || '');
-          setTags(saved.tags || '');
+          const restoredTags = Array.isArray(saved.tags) 
+            ? saved.tags 
+            : (typeof saved.tags === 'string' && saved.tags ? saved.tags.split(',').map(t => t.trim()).filter(Boolean) : []);
+          setTags(restoredTags);
           setDescription(saved.description || '');
         }
         setHasLoadedDraft(true);
@@ -1019,11 +1231,13 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
   useEffect(() => {
     if (initialSection || !hasLoadedDraft) return;
 
+    const hasTagsContent = Array.isArray(tags) ? tags.length > 0 : Boolean(tags?.trim?.());
     const hasContent = queue.length > 0 ||
       Boolean(websiteUrl.trim()) ||
-      Boolean(tags.trim()) ||
+      hasTagsContent ||
       Boolean(description.trim()) ||
-      Boolean(collectionTitle.trim());
+      Boolean(collectionTitle.trim()) ||
+      selectedDevice !== 'Desktop';
 
     if (!hasContent) {
       clearDraft('section_upload_draft');
@@ -1038,6 +1252,7 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
         collectionTitle,
         collectionCategory,
         collectionTags,
+        selectedDevice,
         websiteUrl,
         tags,
         description,
@@ -1054,6 +1269,7 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
     collectionTitle,
     collectionCategory,
     collectionTags,
+    selectedDevice,
     websiteUrl,
     tags,
     description,
@@ -1089,12 +1305,18 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
     setCollectionTitle('');
     setCollectionCategory('Hero');
     setCollectionTags([]);
+    setSelectedDevice('Desktop');
     setWebsiteUrl('');
-    setTags('');
+    setTags([]);
     setDescription('');
     setErrorMsg('');
     setShowDiscardConfirm(false);
     cancelledRef.current.clear();
+  };
+
+  const handleDeviceChange = (dev) => {
+    setSelectedDevice(dev);
+    setQueue(prev => prev.map(q => ({ ...q, device: dev })));
   };
 
   // Regular close (backdrop, X, ESC) preserves draft completely
@@ -1161,6 +1383,7 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
         thumbnailUrl: '',
         errorMsg: '',
         isClassifying: false,
+        device: selectedDevice || 'Desktop',
       };
     }));
 
@@ -1278,8 +1501,20 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
     setQueue(prev => prev.map(q => q.id === id ? { ...q, title } : q));
   };
 
-  const updateTags = (id, tags) => {
-    setQueue(prev => prev.map(q => q.id === id ? { ...q, tags } : q));
+  const updateTags = (id, newTags) => {
+    setQueue(prev => prev.map(q => q.id === id ? { ...q, tags: newTags } : q));
+    if (queue.length === 1) {
+      setTags(newTags);
+    }
+  };
+
+  const handleBottomTagsChange = (newTags) => {
+    setTags(newTags);
+    if (isGroupMode) {
+      setCollectionTags(newTags);
+    } else if (queue.length === 1) {
+      setQueue(prev => prev.map(q => q.id === queue[0].id ? { ...q, tags: newTags } : q));
+    }
   };
 
   // ── Save Draft or Publish ──
@@ -1290,7 +1525,9 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
     setIsSubmitting(true);
     setErrorMsg('');
 
-    const tagList = tags.split(',').map(t => t.trim()).filter(Boolean);
+    const tagList = Array.isArray(tags) 
+      ? tags 
+      : (typeof tags === 'string' ? tags.split(',').map(t => t.trim()).filter(Boolean) : []);
 
     try {
       // ── Group Mode: Publish or Edit as 1 Unified Collection Record ──
@@ -1302,15 +1539,21 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
           ? collectionTags
           : tagList;
 
-        const mediaItems = publishable.map(item => ({
+        const collectionId = initialSection?.id || crypto.randomUUID();
+
+        const mediaItems = publishable.map((item, idx) => ({
+          id: item.id || `media-${collectionId}-${idx}`,
+          collection_id: collectionId,
+          order: idx,
           url: item.imageUrl,
           thumbnailUrl: item.thumbnailUrl || item.imageUrl,
-          title: item.title || item.filename?.replace(/\.[^/.]+$/, '') || 'Screen',
+          title: item.title || item.filename?.replace(/\.[^/.]+$/, '') || `Screen ${idx + 1}`,
           category: item.category || finalCategory,
           tags: (Array.isArray(item.tags) && item.tags.length > 0) ? item.tags : finalGroupTags,
           isVideo: item.isVideo || false,
           filename: item.filename || '',
-          isCover: item.id === coverItem.id
+          isCover: item.id === coverItem.id,
+          device: item.device || selectedDevice || 'Desktop'
         }));
 
         if (initialSection?.id) {
@@ -1348,6 +1591,7 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
         }
 
         const groupInsert = {
+          id: collectionId,
           section_type: finalCategory,
           section_title: finalTitle,
           image_url: coverItem.imageUrl,
@@ -1380,6 +1624,7 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
         const finalTags = (Array.isArray(item.tags) && item.tags.length > 0)
           ? item.tags
           : tagList;
+        const itemDevice = item.device || selectedDevice || 'Desktop';
 
         const updatePayload = {
           section_type: item.category || 'Hero',
@@ -1391,6 +1636,13 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
           tags: finalTags,
           description: description.trim() || null,
           status: targetStatus,
+          media: [{
+            ...(initialSection.media?.[0] || {}),
+            url: item.imageUrl || initialSection.image_url,
+            thumbnailUrl: item.thumbnailUrl || initialSection.thumbnail_url || item.imageUrl,
+            title: (item.title || item.filename?.replace(/\.[^/.]+$/, '') || '').trim() || 'Section',
+            device: itemDevice
+          }],
         };
 
         const { error } = await supabase
@@ -1417,6 +1669,7 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
         const itemTags = (Array.isArray(item.tags) && item.tags.length > 0)
           ? item.tags
           : tagList;
+        const itemDevice = item.device || selectedDevice || 'Desktop';
 
         return {
           section_type: item.category || 'Hero',
@@ -1432,7 +1685,16 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
           submitted_by: user?.id || null,
           sort_order: 0,
           website_id: null,
-          media: [],
+          media: [{
+            url: item.imageUrl,
+            thumbnailUrl: item.thumbnailUrl || item.imageUrl,
+            title: (item.title || item.filename.replace(/\.[^/.]+$/, '')).trim() || 'Section',
+            category: item.category || 'Hero',
+            tags: itemTags,
+            isVideo: item.isVideo || false,
+            isCover: true,
+            device: itemDevice
+          }],
         };
       });
 
@@ -1655,7 +1917,7 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
                   category={collectionCategory}
                   onCategoryChange={setCollectionCategory}
                   tags={collectionTags}
-                  onTagsChange={setCollectionTags}
+                  onTagsChange={handleBottomTagsChange}
                   onAddMore={() => fileInputRef.current?.click()}
                 />
               ) : (
@@ -1674,6 +1936,42 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
               )}
             </div>
           )}
+
+          {/* Device Preset Selector */}
+          <div className="sud-section">
+            <label className="sud-label">
+              Device <span className="sud-optional">(Optional)</span>
+            </label>
+            <div className="segmented-control device-segmented-control sud-device-segmented">
+              <button
+                type="button"
+                className={`segment-btn ${selectedDevice === 'Desktop' ? 'active' : ''}`}
+                onClick={() => handleDeviceChange('Desktop')}
+                title="Desktop Viewport"
+              >
+                <Monitor size={14} style={{ marginRight: 6 }} />
+                <span>Desktop</span>
+              </button>
+              <button
+                type="button"
+                className={`segment-btn ${selectedDevice === 'Tablet' ? 'active' : ''}`}
+                onClick={() => handleDeviceChange('Tablet')}
+                title="Tablet Viewport"
+              >
+                <Tablet size={14} style={{ marginRight: 6 }} />
+                <span>Tablet</span>
+              </button>
+              <button
+                type="button"
+                className={`segment-btn ${selectedDevice === 'Mobile' ? 'active' : ''}`}
+                onClick={() => handleDeviceChange('Mobile')}
+                title="Mobile Viewport"
+              >
+                <Smartphone size={14} style={{ marginRight: 6 }} />
+                <span>Mobile</span>
+              </button>
+            </div>
+          </div>
 
           {/* Website URL */}
           <div className="sud-section">
@@ -1697,20 +1995,13 @@ export default function SectionUploadDrawer({ isOpen, onClose, onUploadSuccess, 
           {/* Tags */}
           <div className="sud-section">
             <label className="sud-label">
-              Tags <span className="sud-optional">(Optional, comma-separated)</span>
+              Tags <span className="sud-optional">(Optional)</span>
             </label>
-            <div className="sud-input-wrap">
-              <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" className="sud-input-icon">
-                <path d="M246.15,133.18,146.83,33.86A19.85,19.85,0,0,0,132.69,28H40A12,12,0,0,0,28,40v92.69a19.85,19.85,0,0,0,5.86,14.14l99.32,99.32a20,20,0,0,0,28.28,0l84.69-84.69A20,20,0,0,0,246.15,133.18Zm-98.83,93.17L52,131V52h79l95.32,95.32ZM104,88A16,16,0,1,1,88,72,16,16,0,0,1,104,88Z" />
-              </svg>
-              <input
-                type="text"
-                className="sud-input"
-                placeholder="dark mode, gradient, split layout"
-                value={tags}
-                onChange={(e) => setTags(e.target.value)}
-              />
-            </div>
+            <FormTagsDropdown
+              value={tags}
+              onChange={handleBottomTagsChange}
+              placeholder="dark mode, gradient, split layout"
+            />
           </div>
 
           {/* Description */}

@@ -186,14 +186,12 @@
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, opacity 0.2s ease;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
   white-space: nowrap;
 }
 
 .sections-cta-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 26px rgba(255, 255, 255, 0.2);
   opacity: 0.96;
 }
 
@@ -318,13 +316,11 @@
   background: var(--dv-bg, #ffffff);
   color: var(--dv-text, #111111);
   font-weight: 600;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 [data-theme="dark"] .sections-tab-pill.active {
   background: #2a2a2a;
   color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 .sections-filter-actions {
@@ -342,7 +338,7 @@
   background: var(--dv-surface-dark, #f4f4f5);
   border-radius: 9999px;
   overflow: hidden;
-  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
   cursor: pointer;
   box-sizing: border-box;
 }
@@ -496,7 +492,6 @@
   background: var(--dv-bg, #ffffff);
   color: var(--dv-text, #111111);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 [data-theme="dark"] .sections-source-tab.active {

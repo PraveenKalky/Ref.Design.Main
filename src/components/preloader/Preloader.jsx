@@ -1,8 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import './preloader.css';
 
 const Preloader = ({ onComplete }) => {
   const [displayVal, setDisplayVal] = useState(0);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   useEffect(() => {
     const start = performance.now();
@@ -35,14 +40,14 @@ const Preloader = ({ onComplete }) => {
 
     // Unmount after exit animations complete (6.5s)
     const timeoutId = setTimeout(() => {
-      onComplete();
+      onCompleteRef.current?.();
     }, 6500);
 
     return () => {
       cancelAnimationFrame(frameId);
       clearTimeout(timeoutId);
     };
-  }, [onComplete]);
+  }, []);
 
   return (
     <>

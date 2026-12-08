@@ -38,7 +38,8 @@ export default function UITasteCard({
   onToast,
   isSelectMode = false,
   isSelected = false,
-  onToggleSelect
+  onToggleSelect,
+  onOpenDetail
 }) {
   const [imageError, setImageError] = useState(false);
   const [videoError, setVideoError] = useState(false);
@@ -330,17 +331,16 @@ export default function UITasteCard({
       if (onToggleSelect) onToggleSelect(post.id);
       return;
     }
-    if (post.url && !post.url.includes('/manual-upload/')) {
-      window.open(post.url, '_blank', 'noopener,noreferrer');
-    } else if (localMediaUrl) {
-      window.open(imgSrc || localMediaUrl, '_blank', 'noopener,noreferrer');
+    if (onOpenDetail) {
+      if (e) e.stopPropagation();
+      onOpenDetail(post);
     }
   };
 
   return (
     <div 
       className={`taste-card ${isSelectMode ? 'is-select-mode' : ''} ${isSelected ? 'is-selected' : ''}`}
-      onClick={isSelectMode ? handleCardClick : undefined}
+      onClick={handleCardClick}
     >
       <div 
         className={`taste-card-media-wrapper ${isScreenshot ? 'screenshot-mode' : ''}`}

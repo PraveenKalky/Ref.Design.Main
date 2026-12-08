@@ -8,7 +8,7 @@
 .global-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5) !important;
+  background: rgba(0, 0, 0, 0.75) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   display: flex;
@@ -31,7 +31,6 @@
   padding: 28px;
   max-width: 400px;
   width: 100%;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
   color: var(--dv-text, #111111);
   box-sizing: border-box;
   outline: none;
@@ -41,7 +40,6 @@
 [data-theme='dark'] .global-modal-card {
   background: #18181b;
   border-color: #27272a;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
   color: #f4f4f5;
 }
 
@@ -245,7 +243,7 @@
   background: var(--dv-surface-dark, #f4f4f5);
   border: 1px solid var(--dv-border, rgba(0, 0, 0, 0.09));
   color: var(--dv-text, #111827);
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .admin-modal-textarea {
@@ -258,7 +256,6 @@
 .admin-modal-textarea:focus {
   border-color: var(--dv-text, #000000);
   background: var(--dv-bg, #ffffff);
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
 }
 
 [data-theme='dark'] .admin-modal-input,
@@ -274,7 +271,6 @@
 [data-theme='dark'] .admin-modal-textarea:focus {
   border-color: #ffffff;
   background: #202023;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
 }
 
 /* Keyboard hint badges inside modal */
@@ -293,21 +289,33 @@
   background: rgba(255, 255, 255, 0.15);
 }
 
-/* All legacy modal overlays inherit the 50% opacity, zero blur standard */
+/* All legacy modal overlays inherit the 75% opacity, zero blur standard */
 .section-modal-overlay,
 .taste-edit-modal-overlay,
 .taste-delete-confirm-overlay,
 .taste-bulk-modal-overlay,
-.taste-detail-overlay,
 .sud-confirm-overlay,
 .tc-modal-overlay,
 .pmu-modal-overlay,
 .rename-micro-overlay,
 .lm-backdrop {
-  background: rgba(0, 0, 0, 0.5) !important;
+  background: rgba(0, 0, 0, 0.75) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   z-index: 10000 !important;
+}
+
+/* UI/UX Tastes Full-Screen Post Preview View */
+.taste-detail-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: #000000 !important;
+  padding: 0 !important;
+  z-index: 99999 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* All legacy confirmation/modal cards inherit continuous squircle corners & clean background */

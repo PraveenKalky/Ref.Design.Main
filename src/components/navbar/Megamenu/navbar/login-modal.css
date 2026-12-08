@@ -30,7 +30,6 @@
   corner-shape: squircle;
   -webkit-corner-shape: squircle;
   overflow: hidden;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.22);
   animation: lm-pop-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   background: #fff;
 }
@@ -266,7 +265,6 @@
   cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease;
   z-index: 10001;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
 }
 
 .lm-close:hover {

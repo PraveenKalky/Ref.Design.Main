@@ -1,162 +1,141 @@
-import React, { useMemo, useRef, useState, useEffect, useCallback } from 'react';
+import React, { useMemo } from 'react';
+import { HeroCarousel } from '@/components/ui/hero-carousel';
+import { getDisplayImageUrl, isVideoMedia } from '../../utils/mediaUtils';
+import {
+  parseSocialPost,
+  getCleanTasteTitle,
+  formatStatCount,
+} from '../../utils/tasteActions';
 import './UITasteHero.css';
+
+const FALLBACK_SLIDES = [
+  {
+    id: 'fallback-1',
+    title: 'One Standard.\nCurated Craft.',
+    image:
+      'https://pub-45c4a3d9611041d08fe82d52599b72b0.r2.dev/primary-showcase-assets/celestial-light-figure.jpg',
+    credit: 'BY REF.DESIGN.',
+    meta: ['UI/UX TASTES', 'CURATED FEED'],
+    accent: '#2f7bff',
+  },
+  {
+    id: 'fallback-2',
+    title: 'Prismatic\nInterfaces',
+    image:
+      'https://pub-45c4a3d9611041d08fe82d52599b72b0.r2.dev/primary-showcase-assets/prismatic-rift-anime.jpg',
+    credit: 'BY REF.DESIGN.',
+    meta: ['DRIBBBLE', 'FEATURED'],
+    accent: '#7b61ff',
+  },
+  {
+    id: 'fallback-3',
+    title: 'Indigo\nSystems',
+    image:
+      'https://pub-45c4a3d9611041d08fe82d52599b72b0.r2.dev/primary-showcase-assets/indigo-liquid-marble.jpg',
+    credit: 'BY REF.DESIGN.',
+    meta: ['BEHANCE', 'DESIGN'],
+    accent: '#4356c8',
+  },
+];
+
+/** Formats a post title into at most two balanced lines for the hero reveal. */
+function formatHeroTitle(rawTitle) {
+  const cleaned = (rawTitle || 'Curated\nInspiration')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const words = cleaned.split(' ').filter(Boolean);
+  if (words.length <= 1) return cleaned;
+
+  const limited = words.slice(0, 4);
+  const mid = Math.ceil(limited.length / 2);
+  const line1 = limited.slice(0, mid).join(' ');
+  const line2 = limited.slice(mid).join(' ');
+  return line2 ? `${line1}\n${line2}` : line1;
+}
+
+/** Picks a displayable image URL for a post (preferring static thumbnail over video). */
+function resolveHeroPostImage(post) {
+  if (!post) return null;
+  if (post.thumbnail_url && !isVideoMedia(post.thumbnail_url)) {
+    return getDisplayImageUrl(post.thumbnail_url);
+  }
+  if (
+    post.media_url &&
+    !isVideoMedia(post.media_url) &&
+    !post.media_url.includes('photo-1618761714954-0b8cd0026356')
+  ) {
+    return getDisplayImageUrl(post.media_url);
+  }
+  return null;
+}
 
 /**
  * UITasteHero:
- * Renders an immersive, concave 3D perspective thumbnail ribbon
- * matching the visual reference (Melius), tailored for Ref.Design UI/UX Tastes.
- *
- * Uses REAL dynamic thumbnails from the UI/UX Tastes Supabase database.
- * Computes dynamic 3D transforms (scale & rotateY) so cards naturally bend
- * into distance toward screen center and flare large at the edges.
+ * Full-bleed filmstrip editorial hero backed by `@/components/ui/hero-carousel`
+ * and live UI/UX Tastes posts, paired with the submission bar below.
  */
-export default function UITasteHero({ posts = [], children }) {
-  const stageRef = useRef(null);
-  const trackRef = useRef(null);
-  const reqIdRef = useRef(null);
-  const scrollPosRef = useRef(0);
-  const isPausedRef = useRef(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
+export default function UITasteHero({ posts = [], onOpenDetail, children }) {
+  const { items, postById } = useMemo(() => {
+    const map = new Map();
+    const mapped = [];
 
-  // Filter posts that have valid images to populate the dynamic ribbon
-  const validPosts = useMemo(() => {
-    const list = posts.filter(
-      p => p.media_url && !p.media_url.includes('photo-1618761714954-0b8cd0026356')
-    );
-    if (list.length === 0) return [];
-    
-    // Duplicate items if needed to guarantee a lush ribbon of cards
-    let doubled = [...list];
-    while (doubled.length < 12 && doubled.length > 0) {
-      doubled = [...doubled, ...list];
+    for (const post of posts) {
+      if (mapped.length >= 9) break;
+      const img = resolveHeroPostImage(post);
+      if (!img) continue;
+
+      const {
+        displayName,
+        likes,
+        formattedDate,
+        relativeDate,
+        displayPlatform,
+      } = parseSocialPost(post);
+
+      const meta = [
+        displayPlatform ? displayPlatform.toUpperCase() : null,
+        likes ? `${formatStatCount(likes)} LIKES` : null,
+        (relativeDate || formattedDate || '').toUpperCase() || null,
+      ].filter(Boolean);
+
+      map.set(post.id, post);
+      mapped.push({
+        id: post.id,
+        title: formatHeroTitle(getCleanTasteTitle(post)),
+        image: img,
+        credit: displayName ? `BY ${displayName.toUpperCase()}.` : undefined,
+        meta: meta.length ? meta : undefined,
+      });
     }
-    return doubled.slice(0, 18);
+
+    return {
+      items: mapped.length > 0 ? mapped : FALLBACK_SLIDES,
+      postById: map,
+    };
   }, [posts]);
 
-  // Combined array for seamless looping (A + B)
-  const displayPosts = useMemo(() => {
-    if (validPosts.length === 0) return [];
-    return [...validPosts, ...validPosts];
-  }, [validPosts]);
-
-  // Smooth mouse parallax tilt
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      const { innerWidth, innerHeight } = window;
-      const nx = (e.clientX / innerWidth - 0.5) * 2;
-      const ny = (e.clientY / innerHeight - 0.5) * 2;
-      setMouseOffset({ x: nx, y: ny });
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  // Update dynamic 3D perspective transforms per card based on distance from viewport center
-  const updateCardTransforms = useCallback(() => {
-    if (!stageRef.current) return;
-    const stageRect = stageRef.current.getBoundingClientRect();
-    const centerX = stageRect.left + stageRect.width / 2;
-    const halfWidth = stageRect.width / 2 || window.innerWidth / 2;
-
-    const cards = stageRef.current.querySelectorAll('.ui-taste-ribbon-card');
-    cards.forEach((card) => {
-      if (card.matches(':hover')) return; // let hover CSS take over
-
-      const cardRect = card.getBoundingClientRect();
-      const cardCenter = cardRect.left + cardRect.width / 2;
-      const distFromCenter = (cardCenter - centerX) / halfWidth; // -1 to 1
-      const clampedDist = Math.max(-1.3, Math.min(1.3, distFromCenter));
-      const absDist = Math.abs(clampedDist);
-
-      // Concave scale curve: 0.72x in center -> 1.35x at edges
-      const scale = 0.72 + Math.pow(absDist, 1.3) * 0.63;
-      // 3D rotation inward facing center: left cards rotate positive/right, right cards rotate negative/left
-      const rotateY = -clampedDist * 26;
-      // Slight Z-pushback in center for depth
-      const translateZ = (1 - absDist) * -120;
-      // Vertical gentle parabolic arc sag in center
-      const translateY = (1 - absDist) * 12;
-
-      card.style.transform = `translate3d(0, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
-    });
-  }, []);
-
-  // Animation frame loop for continuous silky infinite scroll
-  useEffect(() => {
-    if (displayPosts.length === 0) return;
-
-    const speed = 0.75; // pixels per frame
-    const animate = () => {
-      if (!isPausedRef.current && trackRef.current) {
-        scrollPosRef.current += speed;
-        const halfScroll = trackRef.current.scrollWidth / 2;
-        if (scrollPosRef.current >= halfScroll) {
-          scrollPosRef.current -= halfScroll;
-        }
-        trackRef.current.style.transform = `translate3d(${-scrollPosRef.current}px, 0, 0)`;
-        updateCardTransforms();
-      }
-      reqIdRef.current = requestAnimationFrame(animate);
-    };
-
-    reqIdRef.current = requestAnimationFrame(animate);
-    return () => {
-      if (reqIdRef.current) cancelAnimationFrame(reqIdRef.current);
-    };
-  }, [displayPosts.length, updateCardTransforms]);
-
-  const handleMouseEnter = () => {
-    isPausedRef.current = true;
-    setIsHovered(true);
-  };
-
-  const handleMouseLeave = () => {
-    isPausedRef.current = false;
-    setIsHovered(false);
-  };
-
-  const getProxiedImage = (url) => {
-    if (!url) return '';
-    if (url.startsWith('/') || url.startsWith('data:')) return url;
-    if (url.includes('?proxy=')) return url;
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://ciquazqdnbwsxuomdmci.supabase.co';
-    return `${supabaseUrl}/functions/v1/telegram-bot?proxy=${encodeURIComponent(url)}`;
+  const handleActiveClick = (item) => {
+    if (!onOpenDetail) return;
+    const matchedPost = postById.get(item.id);
+    if (matchedPost) {
+      onOpenDetail(matchedPost);
+    }
   };
 
   return (
     <section className="ui-taste-hero">
-      {/* Ambient background depth glow */}
-      <div className="ui-taste-hero-ambient" />
-
-      {/* Top Typography Headline - Echoing the reference */}
-      <div className="ui-taste-hero-header">
-        <h1 className="ui-taste-hero-title">
-          <span>One standard.</span>
-          <span>Every UI/UX inspiration.</span>
-        </h1>
-      </div>
-
-      {/* 3D Curved Perspective Ribbon Stage */}
-      <div 
-        ref={stageRef}
-        className={`ui-taste-hero-ribbon-stage ${isHovered ? 'is-paused' : ''}`}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          transform: `perspective(1200px) rotateX(${mouseOffset.y * -3}deg) rotateY(${mouseOffset.x * 3.5}deg)`
-        }}
-      >
-        <div ref={trackRef} className="ui-taste-hero-ribbon-track">
-          {displayPosts.map((post, idx) => (
-            <RibbonCard 
-              key={`card-${post.id}-${idx}`} 
-              post={post} 
-              getProxiedImage={getProxiedImage}
-            />
-          ))}
-        </div>
+      <div className="ui-taste-hero-carousel-stage">
+        <HeroCarousel
+          key={items.length > 0 && items[0].id !== 'fallback-1' ? 'live' : 'fallback'}
+          items={items}
+          defaultIndex={0}
+          brand="ONE STANDARD · EVERY UI/UX INSPIRATION"
+          autoplay={true}
+          pauseOnHover={false}
+          enableWheel={false}
+          autoplayDelay={3800}
+          onActiveClick={handleActiveClick}
+        />
       </div>
 
       {/* Subtitle & Submission Bar Area */}
@@ -174,44 +153,5 @@ export default function UITasteHero({ posts = [], children }) {
       {/* Full-width divider line */}
       <div className="ui-taste-hero-divider" />
     </section>
-  );
-}
-
-function RibbonCard({ post, getProxiedImage }) {
-  const [imgLoaded, setImgLoaded] = useState(false);
-  const [hasError, setHasError] = useState(false);
-
-  return (
-    <div 
-      className="ui-taste-ribbon-card"
-      data-platform={post.platform || 'web'}
-      onClick={() => {
-        if (post.url) {
-          window.open(post.url, '_blank', 'noopener,noreferrer');
-        }
-      }}
-      title={post.description || `${post.platform} UI/UX inspiration`}
-    >
-      <div className="ui-taste-ribbon-card-inner">
-        {!hasError ? (
-          <img
-            src={getProxiedImage(post.media_url)}
-            alt={post.description || 'UI Reference'}
-            className={`ui-taste-ribbon-img ${imgLoaded ? 'loaded' : ''}`}
-            onLoad={() => setImgLoaded(true)}
-            onError={() => setHasError(true)}
-            loading="lazy"
-          />
-        ) : (
-          <div className="ui-taste-ribbon-placeholder">
-            <span>{post.platform ? post.platform.slice(0, 2).toUpperCase() : 'UI'}</span>
-          </div>
-        )}
-
-        <div className="ui-taste-ribbon-glass-overlay">
-          <span className="ui-taste-ribbon-badge">{post.platform || 'UI/UX'}</span>
-        </div>
-      </div>
-    </div>
   );
 }

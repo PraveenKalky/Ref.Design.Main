@@ -47,12 +47,23 @@ Before completing any change, compare the page before vs after and verify that u
 
 ## Rule 8 — Modal Dialogs & Action Button Design Standards
 For all modals and confirmation dialogs across Ref.Design:
-1. **Backdrop & Opacity**: Reuse the standard Sections page backdrop with **10% transparency** (`background: rgba(0, 0, 0, 0.1)`).
+1. **Backdrop & Opacity**: Reuse the standard backdrop with **75% opacity** (`background: rgba(0, 0, 0, 0.75)`).
 2. **Zero Backdrop Blur**: **NEVER add background blur (`backdrop-filter: blur(...)`)** to modal overlays unless explicitly requested by the user.
 3. **Action Button Alignment & Spacing**:
    - Action buttons with icons must use `display: inline-flex`, `align-items: center`, `justify-content: center`, and a **consistent 12px gap** between icon and text.
    - Text and icons must remain horizontally centered without stacking, wrapping, or collision.
 4. **Figma-Style Smooth Corners**: Preserve Figma-style smooth corners (`corner-shape: squircle; -webkit-corner-shape: squircle; border-radius: 9999px;` on pills / `20px` on cards).
 5. **Shared Component Tokens**: Always reuse shared design tokens and modal classes (`.section-modal-overlay`, `.section-modal-card`, `.section-modal-btn`) rather than introducing inconsistent isolated styles.
+
+## Rule 9 — Strict Import & Component Verification
+- **Zero Missing Imports**: Never use a JSX tag, icon, or component without explicitly importing or declaring it in that file.
+- **Mandatory Pre-Flight Check**: Always run `npm run check` or `npm run build` before completing any change.
+- **Automated Validation**: The build pipeline automatically runs `node scripts/verify-imports.cjs` across all JSX files to guarantee zero runtime `ReferenceError` crashes.
+
+## Rule 10 — Zero Drop Shadows (Strict)
+- **Zero Shadows Globally**: Remove and never reintroduce `box-shadow`, `text-shadow`, `filter: drop-shadow()`, Tailwind shadow utilities (`shadow-*`), or equivalent shadow effects across buttons, circular buttons, cards, modals, dropdowns, menus, tooltips, popovers, tabs, navigation, or hover/focus states.
+- **Do NOT Replace with Borders/Outlines**: Strictly do not replace removed shadows with borders, outlines, or strokes (conforming to the No Outlines/Borders rule).
+- **Preserve Fills, Spacing & Squircles**: Rely on existing background fills, subtle surface contrast, typography, and Figma-style smooth corners (`corner-shape: squircle`). Preserve all functionality, animations, dimensions, and image/media pixels.
+
 
 

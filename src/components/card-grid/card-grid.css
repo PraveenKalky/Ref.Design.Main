@@ -501,7 +501,6 @@
   border: 1px solid #333;
   border-radius: 12px;
   padding: 6px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -555,7 +554,7 @@
 .admin-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.75);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -572,14 +571,12 @@
   padding: 28px;
   max-width: 400px;
   width: 100%;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
   color: var(--dv-text, #111111);
 }
 
 [data-theme='dark'] .admin-modal-content {
   background: #18181b;
   border-color: #27272a;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.6);
   color: #f4f4f5;
 }
 
@@ -664,7 +661,6 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  box-shadow: 0 12px 30px rgba(0,0,0,0.7);
   z-index: 1000;
   color: #f4f4f5;
 }
@@ -688,7 +684,7 @@
   outline: none !important;
   -webkit-tap-highlight-color: transparent;
   opacity: 0;
-  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .card-menu-btn:focus,
@@ -706,7 +702,6 @@
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(0, 0, 0, 0.08);
   color: #111827;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 /* Dark Theme: Base Menu Button */
@@ -716,7 +711,6 @@
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #f4f4f5;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
 /* Reveal button on card hover or when menu is active/open */
@@ -733,7 +727,6 @@
   background: #000000 !important;
   border-color: #000000 !important;
   color: #ffffff !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
   transform: scale(1.05);
 }
 
@@ -743,7 +736,6 @@
   background: #ffffff !important;
   border-color: #ffffff !important;
   color: #000000 !important;
-  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.35) !important;
   transform: scale(1.05);
 }
 
@@ -770,14 +762,12 @@
 [data-theme='light'] .card-dropdown-menu {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.04);
 }
 
 /* Dark Theme Dropdown Menu */
 [data-theme='dark'] .card-dropdown-menu {
   background: #18181b;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 @keyframes cardDropdownFade {
@@ -943,7 +933,6 @@
 [data-theme='light'] .rename-micro-dialog {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 20px 48px -8px rgba(0, 0, 0, 0.16), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
   color: #111827;
 }
 
@@ -951,7 +940,6 @@
 [data-theme='dark'] .rename-micro-dialog {
   background: #18181b;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), 0 4px 14px rgba(0, 0, 0, 0.4);
   color: #f4f4f5;
 }
 
@@ -1014,7 +1002,7 @@
   font-size: 14px;
   font-weight: 500;
   outline: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 /* Light Theme Input */
@@ -1029,7 +1017,6 @@
 [data-theme='light'] .rename-micro-input:focus {
   border-color: #000000;
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
 }
 
 /* Dark Theme Input */
@@ -1042,7 +1029,6 @@
 [data-theme='dark'] .rename-micro-input:focus {
   border-color: #ffffff;
   background: #202023;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
 }
 
 .rename-micro-footer {
@@ -1157,11 +1143,11 @@
   color: #000000;
 }
 
-/* Modals for Section Delete - 10% transparency, zero backdrop blur */
+/* Modals for Section Delete - 75% overlay, zero backdrop blur */
 .section-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.75);
   z-index: 9999;
   display: flex;
   align-items: center;
@@ -1190,7 +1176,6 @@
 [data-theme='light'] .section-modal-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
   color: #111827;
 }
 
@@ -1198,7 +1183,6 @@
 [data-theme='dark'] .section-modal-card {
   background: #18181b;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
   color: #ffffff;
 }
 
@@ -1439,7 +1423,6 @@ body.has-modal-open .section-card-container:hover .card-menu-btn {
   z-index: 3;
   pointer-events: none;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
 }
 
 .section-card-count-badge svg {

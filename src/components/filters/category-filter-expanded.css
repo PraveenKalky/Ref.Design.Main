@@ -83,6 +83,52 @@
   color: #000000;
 }
 
+.cfe-tag-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.cfe-tag-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Light-mode duotone accent palette */
+.cfe-icon--indigo  { color: #6366f1; }
+.cfe-icon--cyan    { color: #0891b2; }
+.cfe-icon--orange  { color: #ea580c; }
+.cfe-icon--violet  { color: #7c3aed; }
+.cfe-icon--blue    { color: #1f5fe0; }
+.cfe-icon--teal    { color: #0d9488; }
+.cfe-icon--pink    { color: #db2777; }
+.cfe-icon--rose    { color: #e11d48; }
+.cfe-icon--sky     { color: #0284c7; }
+.cfe-icon--amber   { color: #d97706; }
+.cfe-icon--purple  { color: #9333ea; }
+.cfe-icon--red     { color: #dc2626; }
+.cfe-icon--emerald { color: #16a34a; }
+
+/* Dark-mode luminous duotone accent palette */
+[data-theme="dark"] .cfe-icon--indigo  { color: #818cf8; }
+[data-theme="dark"] .cfe-icon--cyan    { color: #22d3ee; }
+[data-theme="dark"] .cfe-icon--orange  { color: #fb923c; }
+[data-theme="dark"] .cfe-icon--violet  { color: #a78bfa; }
+[data-theme="dark"] .cfe-icon--blue    { color: #60a5fa; }
+[data-theme="dark"] .cfe-icon--teal    { color: #2dd4bf; }
+[data-theme="dark"] .cfe-icon--pink    { color: #f472b6; }
+[data-theme="dark"] .cfe-icon--rose    { color: #fb7185; }
+[data-theme="dark"] .cfe-icon--sky     { color: #38bdf8; }
+[data-theme="dark"] .cfe-icon--amber   { color: #fbbf24; }
+[data-theme="dark"] .cfe-icon--purple  { color: #c084fc; }
+[data-theme="dark"] .cfe-icon--red     { color: #f87171; }
+[data-theme="dark"] .cfe-icon--emerald { color: #4ade80; }
+
 [data-theme="dark"] .cfe-tag {
   color: rgba(255, 255, 255, 0.45);
 }

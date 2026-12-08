@@ -6,12 +6,19 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  padding: 40px 0 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+}
+
+.ui-taste-hero-carousel-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(500px, calc(100vh - 170px), 680px);
+  overflow: hidden;
 }
 
 /* Ambient radial glow subtle backdrop */
@@ -137,7 +144,7 @@ body.has-modal-open .ui-taste-ribbon-card {
   border-radius: 14px;
   cursor: pointer;
   transform-style: preserve-3d;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Inner frame holding the dynamic thumbnail with subtle border and elevation */
@@ -149,14 +156,12 @@ body.has-modal-open .ui-taste-ribbon-card {
   overflow: hidden;
   background: var(--ui-taste-control-bg, #F0F0F0);
   border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
   transition: border-color 0.25s ease, transform 0.3s ease;
 }
 
 [data-theme="dark"] .ui-taste-ribbon-card-inner {
   background: #191919;
   border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .ui-taste-ribbon-img {
@@ -222,12 +227,10 @@ body.has-modal-open .ui-taste-ribbon-card {
 
 .ui-taste-ribbon-card:hover .ui-taste-ribbon-card-inner {
   border-color: rgba(0, 0, 0, 0.25);
-  box-shadow: 0 20px 44px -8px rgba(0, 0, 0, 0.24);
 }
 
 [data-theme="dark"] .ui-taste-ribbon-card:hover .ui-taste-ribbon-card-inner {
   border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 24px 48px -6px rgba(0, 0, 0, 0.7);
 }
 
 /* ── Hero Bottom (Subtitle & Submission Form) ── */
@@ -282,7 +285,11 @@ body.has-modal-open .ui-taste-ribbon-card {
 /* ── Responsive Refinements ── */
 @media (max-width: 768px) {
   .ui-taste-hero {
-    padding-top: 24px;
+    padding-top: 0;
+  }
+
+  .ui-taste-hero-carousel-stage {
+    height: 460px;
   }
 
   .ui-taste-hero-ribbon-stage {

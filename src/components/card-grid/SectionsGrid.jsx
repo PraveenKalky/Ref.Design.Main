@@ -5,7 +5,8 @@ import {
   BookmarkSimple, 
   CopySimple, 
   DownloadSimple, 
-  ArrowUpRight 
+  ArrowUpRight,
+  SquaresFour
 } from '@phosphor-icons/react';
 import { MoreVertical, Pencil, Trash2, X, Check, LayoutTemplate, Edit } from 'lucide-react';
 import Pagination from '../pagination/Pagination';

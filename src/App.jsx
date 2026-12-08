@@ -22,6 +22,7 @@ import SectionsPage from './pages/sections/SectionsPage';
 import SectionDetailPage from './pages/sections/SectionDetailPage';
 import AdminRoute from './components/auth/AdminRoute';
 import AddWebsite from './pages/admin/AddWebsite';
+import ErrorBoundary from './components/common/ErrorBoundary';
 
 function App() {
   const [showLoader, setShowLoader] = useState(true);
@@ -86,7 +87,9 @@ function App() {
         <Route element={
           <>
             <Navbar savedCount={savedCount} theme={theme} toggleTheme={toggleTheme} />
-            <Outlet />
+            <ErrorBoundary>
+              <Outlet />
+            </ErrorBoundary>
             <Footer />
           </>
         }>

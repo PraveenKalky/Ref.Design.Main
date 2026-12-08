@@ -66,7 +66,6 @@
   height: 20px;
   border-radius: 50%;
   background-color: #ffffff;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.1);
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease;
   transform: translateX(0);
 }
@@ -421,7 +420,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.25);
 }
 
 .pmu-modal-header {

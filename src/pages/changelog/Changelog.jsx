@@ -3,6 +3,44 @@ import './Changelog.css';
 
 const changelogData = [
   {
+    version: '1.14.0',
+    date: 'Thursday, October 29, 2026',
+    description: 'Overhauled the Section Detail view with responsive preview tools, introduced the Section Preview Modal, redesigned UI Tastes details, and added custom PolySans preloader typography.',
+    groups: [
+      {
+        type: 'New',
+        title: 'Features',
+        badgeClass: 'new',
+        items: [
+          'Overhauled the Section Detail Page with full interactive preview tools, device switcher (Desktop, Tablet, Mobile), canvas annotations with pins, zoom controls, and a comments sidebar.',
+          'Built the Section Preview Modal component for instantaneous, keyboard-navigable section previews directly from the card grid.',
+          'Integrated a global Error Boundary across primary application routes to gracefully handle runtime errors without interrupting navigation.',
+          'Added PolySans typography and smooth counter animation to the opening site preloader with full light and dark mode adaptation.'
+        ]
+      },
+      {
+        type: 'Improvement',
+        title: 'Enhancements',
+        badgeClass: 'improvement',
+        items: [
+          'Redesigned the UI/UX Tastes Detail Modal into an immersive fullscreen experience featuring author avatars, handles, engagement stats (likes & comments), and official platform badges.',
+          'Added a smart, auto-flipping tag picker in the Section Upload Drawer that automatically repositions upwards when close to the bottom viewport edge.',
+          'Added an automated import verification step into the build pipeline to catch missing module references prior to deployment.',
+          'Updated project design rules to strictly enforce stroke-free, borderless container styling across all modern component interfaces.'
+        ]
+      },
+      {
+        type: 'Fix',
+        title: 'Bug Fixes',
+        badgeClass: 'fix',
+        items: [
+          'Fixed Preloader unmount timing issues by stabilizing completion callbacks across re-renders.',
+          'Resolved Section Detail layout overflow and responsive scaling across mobile and desktop viewports.'
+        ]
+      }
+    ]
+  },
+  {
     version: '1.13.0',
     date: 'Thursday, October 15, 2026',
     description: 'Standardized global modal dialogs across all features, introduced multi-select bulk operations for UI/UX Tastes, and integrated official social platform icons.',

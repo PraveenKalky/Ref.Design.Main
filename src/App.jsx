@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import Navbar from './components/navbar/Navbar';
 import Hero from './components/hero/Hero';
+import AppsHero from './components/hero/AppsHero';
 import FilterBar from './components/filter-bar/FilterBar';
 import CardGrid from './components/card-grid/CardGrid';
 import Footer from './components/footer/Footer';
@@ -96,6 +97,13 @@ function App() {
           <Route path="/" element={
             <>
               <Hero />
+              <FilterBar />
+              <CardGrid savedItems={savedItems} toggleSave={toggleSave} />
+            </>
+          } />
+          <Route path="/apps" element={
+            <>
+              <AppsHero />
               <FilterBar />
               <CardGrid savedItems={savedItems} toggleSave={toggleSave} />
             </>

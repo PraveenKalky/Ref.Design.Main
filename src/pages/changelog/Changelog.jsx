@@ -3,6 +3,60 @@ import './Changelog.css';
 
 const changelogData = [
   {
+    version: '1.16.0',
+    date: 'Thursday, December 10, 2026',
+    description: 'Redesigned the Home Hero with an interactive Clothesline Gallery, launched the Apps showcase with a custom WebGL hero, and rebuilt the 404 page in 3D.',
+    groups: [
+      {
+        type: 'New',
+        title: 'Features',
+        badgeClass: 'new',
+        items: [
+          'Redesigned the Home Hero with an interactive GSAP-powered Clothesline Gallery that dynamically pulls section previews from the library with breeze sway and hover tilt.',
+          'Launched a dedicated Apps page (/apps) featuring a custom Three.js WebGL shader hero, grid/strip toggle, palette themes, and optional sound effects.',
+          'Rebuilt the 404 Not Found page with an interactive 3D Three.js bridge scene supporting Parallax, Elevated, Close-up, and Orbit camera modes.'
+        ]
+      },
+      {
+        type: 'Improvement',
+        title: 'Enhancements',
+        badgeClass: 'improvement',
+        items: [
+          'Updated the top Navigation Bar to route the Apps tab directly to the new /apps experience.',
+          'Upgraded the Websites Hero v2 StackPile, CircularToken, and TextPill components for smoother visual layering and responsiveness.'
+        ]
+      }
+    ]
+  },
+  {
+    version: '1.15.0',
+    date: 'Wednesday, December 9, 2026',
+    description: 'Added duotone category icons, upgraded the UI/UX Tastes Hero carousel, rebuilt the global Footer, and applied flat UI polish across the app.',
+    groups: [
+      {
+        type: 'New',
+        title: 'Features',
+        badgeClass: 'new',
+        items: [
+          'Added custom duotone category icons to the expanded Home and Sections category filter bar.',
+          'Upgraded the UI/UX Tastes Hero with an interactive 3D perspective carousel.',
+          'Rebuilt the global Footer with structured Explore, Categories, and Resources columns plus an interactive pixel canvas effect.',
+          'Added Tailwind CSS and TypeScript configuration to support modern UI component development.'
+        ]
+      },
+      {
+        type: 'Improvement',
+        title: 'Enhancements',
+        badgeClass: 'improvement',
+        items: [
+          'Applied a clean flat-design pass across modals, cards, filters, search overlays, and detail pages by removing unnecessary drop shadows and borders.',
+          'Refined the Section Detail Page, Section Preview Modal, and Section Upload Drawer spacing and styling.',
+          'Polished the UI/UX Tastes Detail Modal and card hover interactions.'
+        ]
+      }
+    ]
+  },
+  {
     version: '1.14.0',
     date: 'Thursday, October 29, 2026',
     description: 'Overhauled the Section Detail view with responsive preview tools, introduced the Section Preview Modal, redesigned UI Tastes details, and added custom PolySans preloader typography.',

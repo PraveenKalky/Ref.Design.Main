@@ -1,8 +1,15 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Bookmark, ExternalLink, Trash2, Edit2, X, Calendar, Tag, ShieldCheck } from 'lucide-react';
+import { Bookmark, ExternalLink, Trash2, Edit2, X, Calendar, Tag, ShieldCheck, Heart, MessageCircle } from 'lucide-react';
 import { isVideoMedia, getDisplayImageUrl } from '../../utils/mediaUtils';
-import { getCleanTasteTitle, getDisplayPlatform, deleteTasteFromDB } from '../../utils/tasteActions';
+import { 
+  getCleanTasteTitle, 
+  getDisplayPlatform, 
+  deleteTasteFromDB, 
+  parseSocialPost,
+  formatStatCount 
+} from '../../utils/tasteActions';
+import { PlatformIcon } from '../../utils/platformIcons';
 import { ConfirmationModal } from '../../components/modal/Modal';
 import './UITasteDetailModal.css';
 
@@ -47,8 +54,19 @@ export default function UITasteDetailModal({
 
   if (!isOpen || !post) return null;
 
+  const {
+    avatarUrl,
+    displayName,
+    handle,
+    shortDesc,
+    likes,
+    comments,
+    formattedDate: relativeDate,
+    displayPlatform
+  } = parseSocialPost(post);
+
   const title = getCleanTasteTitle(post);
-  const platform = getDisplayPlatform(post.platform, post.url);
+  const platform = displayPlatform || getDisplayPlatform(post.platform, post.url);
   const mediaUrl = post.media_url;
   const isVideo = Boolean(post.is_video || isVideoMedia(mediaUrl));
   const displayImage = getDisplayImageUrl(mediaUrl);
@@ -120,9 +138,54 @@ export default function UITasteDetailModal({
 
           {/* Details Sidebar / Panel */}
           <div className="taste-detail-info">
+            {/* Creator Profile Row */}
+            <div className="taste-detail-creator-row">
+              <div className="taste-detail-creator-left">
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={displayName}
+                    className="taste-detail-avatar"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => { e.target.style.display = 'none'; }}
+                  />
+                ) : (
+                  <div className="taste-detail-avatar-fallback">
+                    {displayName ? displayName.charAt(0).toUpperCase() : 'U'}
+                  </div>
+                )}
+                <div className="taste-detail-creator-text">
+                  <span className="taste-detail-creator-name" title={displayName}>
+                    {displayName}
+                  </span>
+                  {handle && (
+                    <span className="taste-detail-creator-handle">
+                      {handle.startsWith('@') ? handle : `@${handle}`}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="taste-detail-creator-right">
+                <span className="taste-detail-platform-pill">
+                  <PlatformIcon platform={displayPlatform} url={post.url} size={15} />
+                  <span>{displayPlatform}</span>
+                </span>
+                <button
+                  type="button"
+                  className="taste-detail-sidebar-close-btn"
+                  onClick={onClose}
+                  aria-label="Close"
+                  title="Close (Esc)"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+
+            {/* Header: Title & Category */}
             <div className="taste-detail-header">
               <div className="taste-detail-badges">
-                <span className="taste-detail-platform-badge">{platform}</span>
                 {post.category && post.category !== 'Uncategorized' && (
                   <span className="taste-detail-category-badge">
                     <Tag size={12} />
@@ -133,11 +196,35 @@ export default function UITasteDetailModal({
               <h2 className="taste-detail-title">{title}</h2>
             </div>
 
+            {/* Engagement Metrics Row */}
+            {(likes || comments || relativeDate || formattedDate) && (
+              <div className="taste-detail-stats-row">
+                {likes ? (
+                  <span className="taste-detail-stat" title={`${likes} likes`}>
+                    <Heart size={14} className="taste-detail-stat-icon" fill="currentColor" />
+                    <span>{formatStatCount(likes)}</span>
+                  </span>
+                ) : null}
+                {comments ? (
+                  <span className="taste-detail-stat" title={`${comments} comments`}>
+                    <MessageCircle size={14} className="taste-detail-stat-icon" />
+                    <span>{formatStatCount(comments)}</span>
+                  </span>
+                ) : null}
+                {(relativeDate || formattedDate) && (
+                  <span className="taste-detail-date">
+                    <Calendar size={13} />
+                    <span>{relativeDate || formattedDate}</span>
+                  </span>
+                )}
+              </div>
+            )}
+
             {/* Description / Caption */}
-            {post.description && (
+            {(post.description || shortDesc) && (
               <div className="taste-detail-desc-box">
-                <h4 className="taste-detail-section-label">Description & Captions</h4>
-                <p className="taste-detail-desc-text">{post.description}</p>
+                <h4 className="taste-detail-section-label">Description</h4>
+                <p className="taste-detail-desc-text">{post.description || shortDesc}</p>
               </div>
             )}
 
@@ -165,7 +252,7 @@ export default function UITasteDetailModal({
                   className="taste-detail-btn taste-detail-btn-primary"
                   onClick={handleOpenSource}
                 >
-                  <span>Visit {platform}</span>
+                  <span>Open Original Post</span>
                   <ExternalLink size={14} />
                 </button>
               )}

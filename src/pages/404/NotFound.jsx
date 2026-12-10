@@ -1,259 +1,215 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { mountBridgeExperiment } from './bridge-scene.js';
 import './NotFound.css';
 
-const originalPositions = [
-  // First 4 (17 elements)
-  [19, 18], [15, 25], [12, 32], [8, 39], [4, 47], [1, 55], [-2, 62], [5, 62], [12, 62], [19, 62], [25.5, 62], [19, 27], [19, 35.5], [19, 43.5], [19, 53], [19, 70], [19, 79],
-  // 0 (18 elements)
-  [41, 20], [38, 26], [36, 34], [35, 43], [35, 52], [35.5, 61], [37, 69], [41, 76], [47, 79], [52, 76], [55.5, 69], [57, 61], [58, 52], [58, 43], [57, 34], [55, 26], [52, 20], [47, 18],
-  // Second 4 (17 elements)
-  [88, 18], [84, 25], [81, 32], [77, 39], [73, 47], [70, 55], [67, 62], [74, 62], [81, 62], [88, 62], [94.5, 62], [88, 27], [88, 35.5], [88, 43.5], [88, 53], [88, 70], [88, 79]
+const VIEW_MODES = [
+  { id: 'parallax', label: 'Parallax' },
+  { id: 'elevated', label: 'Elevated' },
+  { id: 'closeup', label: 'Close-up' },
+  { id: 'orbit', label: 'Orbit' },
 ];
-
-// Uniformly scale by 15% from the center (X: 46.25, Y: 48.5) to increase spacing evenly
-const positions = originalPositions.map(p => [
-  46.25 + (p[0] - 46.25) * 1.15,
-  48.5 + (p[1] - 48.5) * 1.15
-]);
-
-// High quality curated project assets
-const projectAssets = [
-  '/404-images/ui_design_1_1782642620259.png',
-  '/404-images/ui_design_2_1782642631521.png',
-  '/404-images/ui_design_3_1782642641505.png',
-  '/404-images/ui_design_4_1782642653005.png',
-  '/404-images/ecommerce-thumb.png',
-  '/404-images/fintech-thumb.png',
-  '/404-images/hero-preview.png',
-];
-
-// Helper to convert HSL to Hex
-const hslToHex = (h, s, l) => {
-  s /= 100;
-  l /= 100;
-  const k = n => (n + h / 30) % 12;
-  const a = s * Math.min(l, 1 - l);
-  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-  return "#" + [f(0), f(8), f(4)].map(x => Math.round(255 * x).toString(16).padStart(2, "0")).join("");
-};
-
-// The horizontal offset that centers the entire 404 composition in its container
-const COMPOSITION_OFFSET = 'translateX(13.9%)';
 
 const NotFound = () => {
-  const [sliderVal, setSliderVal] = useState(36);
-  const [showBg404, setShowBg404] = useState(false);
-  const collageRef = useRef(null);
-  const cardsRef = useRef([]);
   const nav = useNavigate();
-  const hideTimeoutRef = useRef(null);
+  const canvasMountRef = useRef(null);
+  const engineRef = useRef(null);
 
-  // Assign assets cycling through the pool for variety
-  const [cardAssets] = useState(() =>
-    positions.map((_, i) => projectAssets[i % projectAssets.length])
+  const [isReady, setIsReady] = useState(false);
+  const [webglUnsupported, setWebglUnsupported] = useState(false);
+  const [cameraMode, setCameraMode] = useState('parallax');
+  const [isSettled, setIsSettled] = useState(false);
+  const [theme, setTheme] = useState(() =>
+    document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
   );
 
-  const baseHue = Math.round((sliderVal / 100) * 360);
-  const currentHex = hslToHex(baseHue, 100, 50);
-
-  // Temporary grey 404 behavior on slider movement
+  // Keep 3D engraving synchronized with Ref.Design's global data-theme attribute
   useEffect(() => {
-    setShowBg404(true);
-    if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
-    hideTimeoutRef.current = setTimeout(() => {
-      setShowBg404(false);
-    }, 300);
-    return () => clearTimeout(hideTimeoutRef.current);
-  }, [sliderVal]);
-
-  // Parallax mouse move effect
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      const collage = collageRef.current;
-      if (!collage) return;
-      const rect = collage.getBoundingClientRect();
-      const normX = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2 || 1);
-      const normY = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2 || 1);
-
-      // Select all card anchors directly to ensure no tile is ever skipped
-      const cards = collage.querySelectorAll('.notfound-card-anchor');
-      cards.forEach((card, idx) => {
-        // Guarantee noticeable base movement (10px) + independent parallax depth
-        const depth = 1 + (idx % 4) * 0.25;
-        const x = normX * 10 * depth;
-        const y = normY * 10 * depth;
-        card.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      });
-
-      // Apply exact same independent parallax to the grey SVG layer rects so they remain aligned
-      const svgRects = collage.querySelectorAll('.notfound-grey-svg-layer rect');
-      svgRects.forEach((rectNode, idx) => {
-        const depth = 1 + (idx % 4) * 0.25;
-        const x = normX * 10 * depth;
-        const y = normY * 10 * depth;
-        // Convert screen pixels to SVG user units for 100x100 viewBox
-        const userX = x / (rect.width / 100);
-        const userY = y / (rect.height / 100);
-        rectNode.style.transform = `translate(${userX}px, ${userY}px)`;
-      });
+    const syncTheme = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      setTheme(next);
+      engineRef.current?.setTheme(next);
     };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const mountEl = canvasMountRef.current;
+    if (!mountEl) return;
+
+    let engine = null;
+    try {
+      engine = mountBridgeExperiment(mountEl, {
+        onReady: () => setIsReady(true),
+        onWebGLUnsupported: () => {
+          setWebglUnsupported(true);
+          setIsReady(true);
+        },
+        onStageChange: (_stage, settled) => {
+          setIsSettled(settled);
+        },
+      });
+      engineRef.current = engine;
+      const initialTheme =
+        document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      engine.setTheme(initialTheme);
+    } catch {
+      setWebglUnsupported(true);
+      setIsReady(true);
+    }
+
+    const onKeyDown = (e) => {
+      if (!engineRef.current) return;
+      if (e.key === 'Escape') {
+        engineRef.current.setCameraMode('parallax');
+        setCameraMode('parallax');
+      } else if (e.key === 'r' || e.key === 'R') {
+        engineRef.current.replay();
+        setIsSettled(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (engine) {
+        engine.dispose();
+      }
+      engineRef.current = null;
+    };
+  }, []);
+
+  const handleCameraMode = (mode) => {
+    setCameraMode(mode);
+    engineRef.current?.setCameraMode(mode);
+  };
+
+  const handleToggleTheme = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    document.documentElement.setAttribute('data-theme', next);
+    engineRef.current?.setTheme(next);
+  };
+
+  const handleReplay = () => {
+    setIsSettled(false);
+    engineRef.current?.replay();
+  };
+
+  const handleBackHome = (e) => {
+    e.preventDefault();
+    if (cameraMode !== 'parallax') {
+      handleCameraMode('parallax');
+    }
+    nav('/');
+  };
+
+  const isInspecting = cameraMode !== 'parallax';
+
   return (
-    <div className="notfound-page">
-      <main className="notfound-main">
-        <section className="notfound-message">
-          <h1>Whoops, that page is gone.</h1>
-          <p>
-            While you're here, feast your eyes upon these tantalizing popular designs matching the color{' '}
-            <span
-              className="notfound-color-choice"
-              style={{ color: `hsl(${baseHue}, 100%, 50%)`, transition: 'color 0.15s ease' }}
-            >
-              {currentHex}
-            </span>.
-          </p>
-        </section>
-
-        {/* CTA Buttons */}
-        <div className="notfound-cta-container">
-          <button onClick={() => nav('/')} className="notfound-back-home">
-            <span className="notfound-btn-content">
-              Back to home
-              <ArrowRight size={16} />
-            </span>
-          </button>
-          <button onClick={() => window.open('https://t.me/praveenequicom', '_blank')} className="notfound-telegram">
-            <span className="notfound-btn-content">
-              Telegram Me
-              <ArrowRight size={16} />
-            </span>
-          </button>
-        </div>
-
-        {/* Collage */}
-        <section className="notfound-collage" ref={collageRef}>
-
-          {/*
-            Both layers use the EXACT SAME layout system:
-            - Same parent wrapper with same transform
-            - Same positions array
-            - Same card size (5.2% width, 4.06% height)
-            This guarantees pixel-perfect size/position match.
-          */}
-          <div className="notfound-composition-wrapper" style={{ transform: COMPOSITION_OFFSET }}>
-
-            {/* Grey 404 SVG layer — matches exact image tiles positions and dimensions */}
-            <svg
-              className="notfound-grey-svg-layer"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                overflow: 'visible',
-                pointerEvents: 'none',
-                opacity: showBg404 ? 1 : 0,
-                transition: showBg404
-                  ? 'opacity 0.05s ease-out'
-                  : 'opacity 0.2s ease-out',
-                zIndex: 2,
-              }}
-            >
-              {positions.map((p, idx) => (
-                <rect
-                  key={idx}
-                  x={p[0]}
-                  y={p[1]}
-                  width={5.2}
-                  height={8.53125}
-                  fill="var(--dv-text, #ffffff)"
-                  opacity={0.15}
-                  style={{ transition: 'transform 0.15s ease-out' }}
-                />
-              ))}
-            </svg>
-
-            {/* Image tile layer — same positions, same wrapper */}
-            <div
-              className="notfound-collage-images"
-              style={{
-                opacity: showBg404 ? 0 : 1,
-                transition: showBg404
-                  ? 'opacity 0.1s ease-out'
-                  : 'opacity 0.2s ease-out',
-                pointerEvents: showBg404 ? 'none' : 'auto',
-              }}
-            >
-              {positions.map((p, idx) => {
-                const cardHue = (baseHue + (idx % 10) * 5) % 360;
-                const rotation = idx % 2 === 0 ? '4deg' : '-4deg';
-
-                return (
-                  <a
-                    key={idx}
-                    href="#"
-                    onClick={(e) => e.preventDefault()}
-                    className="notfound-card-anchor"
-                    ref={el => cardsRef.current[idx] = el}
-                    style={{
-                      left: `${p[0]}%`,
-                      top: `${p[1]}%`,
-                      color: `hsla(${cardHue}, 100%, 45%, 0.38)`,
-                      '--i': idx,
-                      '--r': rotation,
-                      transition: 'color 0.15s ease, transform 0.15s ease-out',
-                    }}
-                  >
-                    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-                      <img
-                        src={cardAssets[idx]}
-                        className="notfound-card-img"
-                        alt={`UI Design ${idx + 1}`}
-                      />
-                      <div
-                        style={{
-                          position: 'absolute',
-                          inset: 0,
-                          backgroundColor: `hsl(${cardHue}, 100%, 50%)`,
-                          mixBlendMode: 'color',
-                          opacity: 0.35,
-                          borderRadius: 0,
-                          pointerEvents: 'none',
-                          transition: 'background-color 0.15s ease',
-                        }}
-                      />
-                    </div>
-                  </a>
-                );
-              })}
-            </div>
-
-          </div>
-        </section>
-
-
-        {/* Color Slider */}
-        <div className="notfound-slider-container">
-          <input
-            className="notfound-color-range"
-            type="range"
-            min="0"
-            max="100"
-            value={sliderVal}
-            onChange={(e) => setSliderVal(Number(e.target.value))}
-            style={{ color: `hsl(${baseHue}, 100%, 50%)` }}
-            title="Drag to change colors"
+    <main
+      className={`notfound-stage${isReady ? ' is-ready' : ''}${theme === 'dark' ? ' is-dark' : ''}`}
+    >
+      {!webglUnsupported ? (
+        <div
+          ref={canvasMountRef}
+          className={`notfound-canvas-mount${cameraMode === 'orbit' ? ' orbit-cursor' : ''}`}
+          aria-label="Interactive 3D antique engraving of a horse-drawn stagecoach crossing a collapsing stone viaduct"
+        />
+      ) : (
+        <div className="notfound-fallback">
+          <img
+            src="/assets/aistudio/Ruined_Bridge_and_Overturned_Carriage_f7eb108c.png"
+            alt="Antique engraving of a collapsed stone bridge and overturned horse-drawn stagecoach"
+            referrerPolicy="no-referrer"
           />
         </div>
-      </main>
-    </div>
+      )}
+
+      <div
+        aria-hidden={isReady}
+        className={`notfound-loading-veil${isReady ? ' is-hidden' : ''}`}
+      >
+        <span className="notfound-loading-label">Loading Engraving</span>
+      </div>
+
+      <section className={`notfound-hero${isInspecting ? ' is-dimmed' : ''}`}>
+        <div className="notfound-reveal-mask">
+          <h1 className="notfound-code">404</h1>
+        </div>
+
+        <div className="notfound-reveal-mask notfound-subhead-wrap">
+          <p className="notfound-subhead">Looks like the road ends here.</p>
+        </div>
+
+        <p className="notfound-description">
+          The page you&apos;re looking for may have moved, disappeared, or taken a different route.
+        </p>
+
+        <div className="notfound-cta-wrap">
+          <a href="/" onClick={handleBackHome} className="notfound-cta-link">
+            <span>Back to Home</span>
+            <span aria-hidden="true" className="notfound-cta-arrow">
+              &rarr;
+            </span>
+          </a>
+        </div>
+      </section>
+
+      {!webglUnsupported && (
+        <div className="notfound-controls-bar">
+          <button
+            type="button"
+            onClick={handleReplay}
+            className={isSettled ? 'is-settled-emphasis' : ''}
+          >
+            Replay
+          </button>
+
+          <span aria-hidden="true" className="notfound-sep">
+            &middot;
+          </span>
+
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+          >
+            {theme === 'light' ? 'Dark' : 'Light'}
+          </button>
+
+          <span aria-hidden="true" className="notfound-sep">
+            /
+          </span>
+
+          <nav aria-label="Inspect 3D camera angles" className="notfound-controls-nav">
+            {VIEW_MODES.map((item, idx) => (
+              <React.Fragment key={item.id}>
+                {idx > 0 && (
+                  <span aria-hidden="true" className="notfound-sep">
+                    &middot;
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleCameraMode(item.id)}
+                  className={cameraMode === item.id ? 'is-active' : ''}
+                >
+                  {item.label}
+                </button>
+              </React.Fragment>
+            ))}
+          </nav>
+        </div>
+      )}
+    </main>
   );
 };
 

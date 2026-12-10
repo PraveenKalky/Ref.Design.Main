@@ -137,19 +137,27 @@
   background: var(--bg-surface-secondary, #f3f4f6);
   padding: 4px;
   border-radius: 24px;
+  corner-shape: squircle;
+  -webkit-corner-shape: squircle;
+  border: none;
+  outline: none;
 }
 
 [data-theme='dark'] .segmented-control {
   background: #1a1b1e;
-  border: 1px solid #2e2f33;
+  border: none;
+  outline: none;
 }
 
 .segment-btn {
   padding: 6px 16px;
   border-radius: 20px;
+  corner-shape: squircle;
+  -webkit-corner-shape: squircle;
   font-size: 0.85rem;
   font-weight: 500;
   border: none;
+  outline: none;
   background: transparent;
   color: var(--text-secondary, #4b5563);
   cursor: pointer;
@@ -160,10 +168,21 @@
   color: #9ca3af;
 }
 
+.segment-btn:hover {
+  color: var(--text-primary, #111827);
+  background: var(--bg-surface-hover, rgba(0, 0, 0, 0.04));
+}
+
+[data-theme='dark'] .segment-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
 .segment-btn.active {
   background: var(--bg-surface, #ffffff);
   color: var(--text-primary, #111827);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  border: none;
+  outline: none;
 }
 
 [data-theme='dark'] .segment-btn.active {

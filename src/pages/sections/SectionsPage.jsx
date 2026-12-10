@@ -989,6 +989,7 @@ export default function SectionsPage() {
         }}
       />
 
+
       {/* ── Toast Notifications ── */}
       {toasts.length > 0 && typeof document !== 'undefined' && createPortal(
         <div className="lm-toast-container">

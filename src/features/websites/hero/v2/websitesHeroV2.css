@@ -1,0 +1,55 @@
+/* Scoped theme-aware styles for WebsitesHeroV2 (no extra outlines, borders, or shadows) */
+
+.websites-hero-section {
+  background-color: #fafafa;
+  min-height: 660px;
+}
+
+.websites-hero-title {
+  color: #29256e;
+}
+
+.websites-hero-desc {
+  color: #666666;
+}
+
+[data-theme='dark'] .websites-hero-section {
+  background-color: var(--dv-bg);
+}
+
+[data-theme='dark'] .websites-hero-title {
+  color: var(--dv-text);
+}
+
+[data-theme='dark'] .websites-hero-desc {
+  color: var(--dv-text-ghost);
+}
+
+@media (min-width: 768px) {
+  .websites-hero-section {
+    min-height: 760px;
+  }
+}
+
+.websites-physics-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.websites-physics-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.websites-physics-item.is-dragging {
+  cursor: grabbing;
+}

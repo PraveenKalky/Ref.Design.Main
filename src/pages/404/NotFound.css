@@ -1,306 +1,311 @@
-.notfound-page {
-  font-family: 'PolySans Neutral', 'PolySans Trial', sans-serif;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 24px;
-  background-color: var(--dv-bg, #0D0D0D);
-  color: var(--dv-text, #ffffff);
+.notfound-stage {
+  --nf-paper: #faf7f0;
+  --nf-ink: #1a1815;
+  --nf-ink-soft: #58534b;
+  --nf-ink-muted: #8a8377;
+
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 80px);
+  height: calc(100svh - 80px);
+  min-height: 580px;
   overflow: hidden;
-  box-sizing: border-box;
-  position: relative;
-  z-index: 1;
+  background-color: var(--nf-paper);
+  color: var(--nf-ink);
+  font-family: var(--font-body, 'PolySans Neutral', 'Satoshi', sans-serif);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  transition: background-color 320ms ease, color 320ms ease;
 }
 
+.notfound-stage.is-dark,
+html[data-theme="dark"] .notfound-stage {
+  --nf-paper: #141311;
+  --nf-ink: #eae3d5;
+  --nf-ink-soft: #a79f92;
+  --nf-ink-muted: #767065;
+}
 
+.notfound-stage.is-dark .notfound-code,
+.notfound-stage.is-dark .notfound-subhead,
+.notfound-stage.is-dark .notfound-cta-link,
+html[data-theme="dark"] .notfound-stage .notfound-code,
+html[data-theme="dark"] .notfound-stage .notfound-subhead,
+html[data-theme="dark"] .notfound-stage .notfound-cta-link {
+  color: #eae3d5;
+}
 
-.notfound-main {
+.notfound-stage.is-dark .notfound-cta-link,
+html[data-theme="dark"] .notfound-stage .notfound-cta-link {
+  border-bottom-color: #eae3d5;
+}
+
+.notfound-stage.is-dark .notfound-description,
+html[data-theme="dark"] .notfound-stage .notfound-description {
+  color: #a79f92;
+}
+
+.notfound-canvas-mount {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 1200px;
-  margin: 18px auto 0 auto;
+  height: 100%;
+}
+
+.notfound-canvas-mount.orbit-cursor {
+  cursor: grab;
+}
+
+.notfound-canvas-mount.orbit-cursor:active {
+  cursor: grabbing;
+}
+
+.notfound-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--nf-paper);
+}
+
+.notfound-fallback img {
+  width: 100%;
+  max-height: 68vh;
+  object-fit: cover;
+  object-position: bottom center;
+}
+
+.notfound-stage.is-dark .notfound-fallback img {
+  filter: invert(1);
+  opacity: 0.9;
+}
+
+.notfound-loading-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nf-paper);
+  pointer-events: none;
+  transition: opacity 500ms ease, visibility 500ms ease;
+}
+
+.notfound-loading-veil.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.notfound-loading-label {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--nf-ink-muted);
+}
+
+.notfound-hero {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 1;
-  justify-content: center;
-  z-index: 5;
-}
-
-.notfound-message {
-  position: relative;
-  z-index: 12;
-  margin-top: 16px;
-}
-
-.notfound-message h1 {
-  font-family: 'PolySans Neutral', 'PolySans Trial', sans-serif;
-  font-size: clamp(20px, 2.2vw, 32px);
-  font-weight: 500;
-  margin: 0 0 16px 0;
-  line-height: 1.1;
-  letter-spacing: -1px;
-  color: var(--dv-text, #ffffff);
   text-align: center;
-}
-
-.notfound-message p {
-  font-size: clamp(15px, 1.5vw, 18px);
-  max-width: 600px;
-  margin: 0 auto;
-  color: var(--dv-text-ghost, rgba(255, 255, 255, 0.6));
-  line-height: 1.5;
-  text-align: center;
-}
-
-.notfound-color-choice {
-  font-weight: 700;
-  text-decoration: underline;
-}
-
-/* Collage Area */
-.notfound-collage {
-  --card: 5.2%;
-  position: relative;
-  width: min(980px, 80vw);
-  aspect-ratio: 2.1 / 1;
-  perspective: 1000px;
-  margin: 28px 0 28px 0;
-}
-
-/*
-  Shared composition wrapper — THE single source of truth for both 404 states.
-  Carries the centering transform. Both child layers inherit this box exactly.
-  container-type enables cqw units for the grey overlay font-size.
-*/
-.notfound-composition-wrapper {
-  position: absolute;
-  inset: 0;
-  container-type: inline-size;
-}
-
-.notfound-grey-svg-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
+  padding: clamp(1.5rem, 4.5vh, 3.75rem) 1.5rem 0;
   pointer-events: none;
+  transition: opacity 300ms ease;
 }
 
-.notfound-collage-images {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
+.notfound-hero.is-dimmed {
+  opacity: 0.14;
 }
 
-.notfound-card-anchor {
-  position: absolute;
-  width: var(--card);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0;
-  transform-style: preserve-3d;
-  transition: filter 0.4s ease, opacity 0.4s ease;
-  will-change: transform;
-  cursor: pointer;
-  text-decoration: none;
+.notfound-reveal-mask {
+  overflow: hidden;
 }
 
-
-.notfound-card-img {
-  width: 100%;
-  aspect-ratio: 1.28 / 1;
-  object-fit: cover;
-  border-radius: 0;
-  display: block;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
-}
-
-.notfound-card-anchor:hover {
-  z-index: 100;
-}
-
-.notfound-card-anchor:hover .notfound-card-img {
-  transform: scale(1.6) rotate(var(--r));
-  filter: saturate(1.15) contrast(1.05);
-}
-
-.notfound-card-anchor.pop-in {
-  animation: notfoundPopIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--i) * 18ms);
-}
-
-@keyframes notfoundPopIn {
-  from {
+@keyframes notfoundMaskRevealUp {
+  0% {
     opacity: 0;
-    transform: translateY(20px) scale(0.75);
+    transform: translate3d(0, 108%, 0);
   }
-
-  to {
+  100% {
     opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
-/* Slider Controls */
-.notfound-slider-container {
-  position: relative;
-  z-index: 15;
-  width: 320px;
-  max-width: 80vw;
-  margin: 16px auto 16px;
+@keyframes notfoundFadeSettle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-.notfound-color-range {
-  appearance: none;
-  width: 100%;
-  height: 40px;
-  background: transparent;
-  outline: none;
-  cursor: pointer;
-}
-
-.notfound-color-range::-webkit-slider-runnable-track {
-  width: 100%;
-  height: 6px;
-  border-radius: 0;
-  background: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
-}
-
-.notfound-color-range::-webkit-slider-thumb {
-  appearance: none;
-  height: 24px;
-  width: 24px;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 4px solid currentColor;
-  margin-top: -9px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.notfound-color-range::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-}
-
-.notfound-color-range::-webkit-slider-thumb:active {
-  transform: scale(0.95);
-  border-width: 8px;
-}
-
-.notfound-color-range::-moz-range-track {
-  width: 100%;
-  height: 6px;
-  border-radius: 0;
-  background: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
-}
-
-.notfound-color-range::-moz-range-thumb {
-  height: 24px;
-  width: 24px;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 4px solid currentColor;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-/* CTA Section */
-.notfound-cta-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  margin: 56px auto 32px;
-}
-
-.notfound-back-home,
-.notfound-telegram {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border-radius: 0;
-  text-decoration: none;
-  font-family: 'PolySans Neutral', 'PolySans Trial', sans-serif;
-  font-weight: 600;
-  font-size: 16px;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  border: none;
-  cursor: pointer;
-  background: transparent;
-  color: var(--dv-text, #ffffff);
-  overflow: visible;
-}
-
-/* Button Content Wrapper */
-.notfound-btn-content {
-  display: inline-flex;
-  align-items: center;
-  position: relative;
-}
-
-/* 1px Underline Animation (left -> right on hover, right -> left on leave) */
-.notfound-btn-content::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -11px;
-  /* 10-12px below the text */
-  width: 100%;
-  height: 1px;
-  background-color: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 250ms ease-out;
-}
-
-.notfound-back-home:hover .notfound-btn-content::after,
-.notfound-telegram:hover .notfound-btn-content::after {
-  transform: scaleX(1);
-}
-
-/* Arrow Interaction (translates 5px right on hover, invisible by default) */
-.notfound-btn-content svg {
-  position: absolute;
-  right: -24px;
-  /* Reserves space equivalent to an 8px gap for a 16px icon */
+.notfound-code {
+  margin: 0;
+  font-family: var(--font-display, 'Cabinet Grotesk', 'PolySans Neutral', sans-serif);
+  font-size: clamp(4.2rem, 11vw, 8.75rem);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+  color: var(--nf-ink);
   opacity: 0;
-  transform: translateX(-5px);
-  transition: transform 250ms ease-out, opacity 250ms ease-out;
-  pointer-events: none;
+  transition: color 320ms ease;
 }
 
-.notfound-back-home:hover .notfound-btn-content svg,
-.notfound-telegram:hover .notfound-btn-content svg {
-  opacity: 1;
-  transform: translateX(0);
+.notfound-subhead-wrap {
+  margin-top: 1rem;
 }
 
-/* Responsive */
-@media screen and (max-width: 768px) {
-  .notfound-page {
-    overflow-y: auto;
-  }
+.notfound-subhead {
+  margin: 0;
+  font-family: var(--font-display, 'Cabinet Grotesk', 'PolySans Neutral', sans-serif);
+  font-size: clamp(1.2rem, 2.2vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--nf-ink);
+  text-wrap: balance;
+  opacity: 0;
+  transition: color 320ms ease;
+}
 
-  .notfound-message h1 {
-    font-size: 28px;
-  }
+.notfound-description {
+  margin: 0.6rem 0 0;
+  max-width: 42ch;
+  font-size: clamp(0.9rem, 1.2vw, 1rem);
+  line-height: 1.55;
+  color: var(--nf-ink-soft);
+  text-wrap: balance;
+  opacity: 0;
+  transition: color 320ms ease;
+}
 
-  .notfound-message p {
-    font-size: 14px;
-    padding: 0 16px;
-  }
+.notfound-cta-wrap {
+  margin-top: 1.45rem;
+  pointer-events: auto;
+  opacity: 0;
+}
 
-  .notfound-collage {
-    width: 92vw;
-    margin: 32px 0 16px 0;
-    --card: 6.8%;
-    /* Reduced from 8.5% for mobile gap */
-  }
+.notfound-cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.25rem;
+  border: none;
+  border-bottom: 1px solid var(--nf-ink);
+  outline: none;
+  font-family: var(--font-display, 'Cabinet Grotesk', 'PolySans Neutral', sans-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--nf-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 180ms ease, border-color 180ms ease;
+}
 
-  .notfound-slider-container {
-    width: 90vw;
+.notfound-cta-link:hover {
+  color: var(--nf-ink-soft);
+  border-bottom-color: var(--nf-ink-soft);
+}
+
+.notfound-cta-arrow {
+  display: inline-block;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.notfound-cta-link:hover .notfound-cta-arrow {
+  transform: translateX(4px);
+}
+
+.notfound-stage.is-ready .notfound-code {
+  animation: notfoundMaskRevealUp 760ms cubic-bezier(0.16, 1, 0.3, 1) 80ms forwards;
+}
+
+.notfound-stage.is-ready .notfound-subhead {
+  animation: notfoundMaskRevealUp 760ms cubic-bezier(0.16, 1, 0.3, 1) 190ms forwards;
+}
+
+.notfound-stage.is-ready .notfound-description {
+  animation: notfoundFadeSettle 700ms cubic-bezier(0.16, 1, 0.3, 1) 290ms forwards;
+}
+
+.notfound-stage.is-ready .notfound-cta-wrap {
+  animation: notfoundFadeSettle 700ms cubic-bezier(0.16, 1, 0.3, 1) 390ms forwards;
+}
+
+.notfound-controls-bar {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.15rem;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--nf-ink-soft);
+  opacity: 0.85;
+}
+
+.notfound-controls-bar button {
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 2px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.notfound-controls-bar button:hover,
+.notfound-controls-bar button.is-active {
+  color: var(--nf-ink);
+}
+
+.notfound-controls-bar button.is-active {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.notfound-controls-bar button.is-settled-emphasis {
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+
+.notfound-controls-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.notfound-sep {
+  color: var(--nf-ink-muted);
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notfound-code,
+  .notfound-subhead,
+  .notfound-description,
+  .notfound-cta-wrap {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

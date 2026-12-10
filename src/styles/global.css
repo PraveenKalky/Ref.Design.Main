@@ -32,6 +32,14 @@
 
 @font-face {
   font-family: 'PolySans Neutral';
+  src: url('../components/Fonts/PolySans-Trial/Latin/Ultimate/Standard/otf/PolySansTrial-Neutral.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PolySans Neutral';
   src: url('../components/Fonts/PolySans-Trial/Latin/Ultimate/Standard/otf/PolySansTrial-NeutralItalic.otf') format('opentype');
   font-weight: 400;
   font-style: italic;
@@ -69,11 +77,12 @@
   --space-2xl: 3rem;
   --space-3xl: 4rem;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+  /* Shadows - Permanently disabled globally across Ref.Design */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
 
   /* Typography */
   --font-heading: 'PolySans Neutral', 'PolySans Trial', sans-serif;
@@ -90,10 +99,12 @@
 }
 
 *  {
-
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-drop-shadow: none;
 }
 
 body {
@@ -135,7 +146,6 @@ h6 {
 .btn-primary:hover {
   opacity: 0.9;
   transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
 }
 
 .btn-secondary {
@@ -159,14 +169,12 @@ h6 {
   background: white;
   border-radius: 12px;
   padding: var(--space-lg);
-  box-shadow: var(--shadow-md);
   transition: all 200ms ease;
   cursor: pointer;
   border: 1px solid var(--color-border);
 }
 
 .card:hover {
-  box-shadow: var(--shadow-lg);
   transform: translateY(-2px);
 }
 

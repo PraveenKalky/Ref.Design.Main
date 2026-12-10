@@ -3,6 +3,7 @@ import { ChevronUp, X } from 'lucide-react';
 import './category-filter-expanded.css';
 
 import { FILTER_TABS, CATEGORIES, CATEGORY_COUNTS } from '../../data/categories';
+import { CategoryIcon } from './CategoryIcons';
 
 const CategoryFilterExpanded = ({ activeTab, tabs, selectedCategories = [], setSelectedCategories = () => {} }) => {
 
@@ -38,6 +39,7 @@ const CategoryFilterExpanded = ({ activeTab, tabs, selectedCategories = [], setS
             className={`cfe-tag ${selectedCategories.includes(cat) ? 'selected' : ''}`}
             onClick={() => toggleItem(cat)}
           >
+            <CategoryIcon name={cat} />
             {cat}
             <span className="cfe-tag-count">{CATEGORY_COUNTS[cat] || 0}</span>
           </button>

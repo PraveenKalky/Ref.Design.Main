@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "kind": "delivery-package",
+  "id": "clothesline-gallery",
+  "templateId": "TPL-0342",
+  "title": "Clothesline Gallery",
+  "version": "0.1.0-prototype.1",
+  "status": "pre-commerce prototype",
+  "deliveryTarget": "react",
+  "entry": "adapters/react/ClotheslineGallery.js",
+  "canonicalEntry": "src/clothesline-gallery.js",
+  "configuration": "src/configuration.js",
+  "stylesheet": "src/styles.css",
+  "adapter": {
+    "id": "react",
+    "entry": "adapters/react/ClotheslineGallery.js"
+  },
+  "dependencies": [],
+  "hostDependencies": [
+    "react",
+    "react-dom"
+  ],
+  "lifecycle": [
+    "mountClotheslineGallery",
+    "ready",
+    "update",
+    "next",
+    "previous",
+    "getState",
+    "destroy"
+  ],
+  "package": {
+    "archive": "clothesline-gallery-react-0.1.0-prototype.1.zip",
+    "root": "clothesline-gallery-react-0.1.0-prototype.1",
+    "install": "INSTALL.md",
+    "include": [
+      "CUSTOMIZATION.md",
+      "INSTALL.md",
+      "MEDIA_PROVENANCE.md",
+      "README.md",
+      "THIRD_PARTY_NOTICES.md",
+      "WEBSITE-USE.md",
+      "adapters/react/ClotheslineGallery.js",
+      "delivery-manifest.json",
+      "demo/media/lowband-dialside-dj.jpg",
+      "demo/media/lowband-night-selector.jpg",
+      "demo/media/lowband-pink-shallows.jpg",
+      "demo/media/lowband-storm-tower.jpg",
+      "demo/media/lowband-tidal-coupe.jpg",
+      "demo/media/lowband-vacancy-hour.jpg",
+      "demo/media/lowband-wake-channel.jpg",
+      "images/print-1.jpg",
+      "images/print-2.jpg",
+      "images/print-3.jpg",
+      "images/print-4.jpg",
+      "images/print-5.jpg",
+      "images/print-6.jpg",
+      "images/print-7.jpg",
+      "src/carousel-input.js",
+      "src/clothesline-gallery.js",
+      "src/configuration.js",
+      "src/styles.css"
+    ]
+  }
+}

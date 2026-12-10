@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X, Trash2 } from 'lucide-react';
 import UITasteInput from './UITasteInput';
 import UITasteCard from './UITasteCard';
+import UITasteDetailModal from './UITasteDetailModal';
 import UITasteHero from './UITasteHero';
 import UITasteFilterBar, { UI_TASTES_CATEGORIES, SORT_OPTIONS } from './UITasteFilterBar';
 import '../../components/card-grid/card-grid.css'; // For reusing card hover states
@@ -29,6 +30,9 @@ export default function UITastesPage({ savedItems, toggleSave }) {
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
   const [isDeletingBulk, setIsDeletingBulk] = useState(false);
+
+  // In-App Post Preview Detail Modal State
+  const [activeDetailPost, setActiveDetailPost] = useState(null);
 
   // Authentication check
   let user = null;
@@ -140,10 +144,12 @@ export default function UITastesPage({ savedItems, toggleSave }) {
       }
       return p;
     }));
+    setActiveDetailPost(prev => (prev && prev.id === postId ? { ...prev, ...updates } : prev));
   };
 
   const handleDeletePost = (postId) => {
     setPosts(prev => prev.filter(p => p.id !== postId));
+    setActiveDetailPost(prev => (prev && prev.id === postId ? null : prev));
   };
 
   const scrapeWithExtension = (url, id = null) => {
@@ -503,8 +509,8 @@ export default function UITastesPage({ savedItems, toggleSave }) {
 
   return (
     <div className={`ui-tastes-page ${isSelectMode ? 'has-active-select-mode' : ''}`}>
-      {/* 3D Curved Perspective Ribbon Hero - Inspired by Melius Reference */}
-      <UITasteHero posts={posts}>
+      {/* Full-bleed Editorial Filmstrip Hero */}
+      <UITasteHero posts={posts} onOpenDetail={setActiveDetailPost}>
         <UITasteInput 
           onAddPost={handleAddPost} 
           isFetching={isFetching}
@@ -570,6 +576,7 @@ export default function UITastesPage({ savedItems, toggleSave }) {
                   isSelectMode={isSelectMode}
                   isSelected={selectedIds.has(post.id)}
                   onToggleSelect={handleToggleSelect}
+                  onOpenDetail={setActiveDetailPost}
                 />
               </div>
             ))}
@@ -677,7 +684,21 @@ export default function UITastesPage({ savedItems, toggleSave }) {
         </div>
       </ConfirmationModal>
 
-      
+      {/* UI Taste Detail Modal (In-App Post Preview) */}
+      <UITasteDetailModal
+        post={activeDetailPost}
+        isOpen={Boolean(activeDetailPost)}
+        onClose={() => setActiveDetailPost(null)}
+        isSaved={activeDetailPost && savedItems ? Boolean(savedItems[activeDetailPost.id]) : false}
+        toggleSave={toggleSave}
+        onDeletePost={(deletedId) => {
+          handleDeletePost(deletedId);
+          setActiveDetailPost(null);
+        }}
+        onToast={addToast}
+        isAuthorized={isAuthorized}
+      />
+
       {/* Toast Notification Container */}
       <div className="lm-toast-container">
         <AnimatePresence>

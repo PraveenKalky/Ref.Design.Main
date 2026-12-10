@@ -29,7 +29,7 @@ const NavbarTabs = () => {
     const navLinks = [
         { name: 'Home',        path: '/'      },
         { name: 'Websites',    path: '/websites' },
-        { name: 'Apps',        path: '/'      },
+        { name: 'Apps',        path: '/apps'  },
         { name: 'Sections',    path: '/sections' },
         { name: 'Fonts',       path: '/fonts' },
         { name: 'UI/UX Tastes',path: '/ui-tastes' },
@@ -87,6 +87,8 @@ const NavbarTabs = () => {
             setActiveLink('Fonts');
         } else if (location.pathname.startsWith('/websites')) {
             setActiveLink('Websites');
+        } else if (location.pathname.startsWith('/apps')) {
+            setActiveLink('Apps');
         } else if (location.pathname.startsWith('/sections')) {
             setActiveLink('Sections');
         } else if (location.pathname === '/ui-tastes') {
@@ -94,7 +96,7 @@ const NavbarTabs = () => {
         } else if (location.pathname === '/skills') {
             setActiveLink('Skills');
         } else if (location.pathname === '/') {
-            const homeLinks = ['Home', 'Apps', 'Resources'];
+            const homeLinks = ['Home', 'Resources'];
             if (!homeLinks.includes(activeLink)) {
                 setActiveLink('Home');
             }

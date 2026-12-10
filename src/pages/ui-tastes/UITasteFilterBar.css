@@ -186,7 +186,6 @@
   background: #ffffff;
   color: #111111;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
 }
 
 [data-theme="dark"] .ui-taste-tabs-track {
@@ -198,7 +197,6 @@
 [data-theme="dark"] .ui-taste-tab-btn.is-active {
   background: #333333;
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
 /* ── Right Side: Type Dropdown + Search Pill + Sort Dropdown (40px) ── */
@@ -276,7 +274,6 @@
   min-width: 175px;
   max-height: 340px;
   overflow-y: auto;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
   z-index: 100;
   display: flex;
   flex-direction: column;
@@ -701,7 +698,6 @@
 
 [data-theme="dark"] .ui-taste-dropdown-menu {
   background: #1c1c1c;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
 
 [data-theme="dark"] .ui-taste-dropdown-item {
@@ -802,7 +798,6 @@
 .ui-taste-select-toggle-btn.is-active {
   background: #111111;
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
 }
 
 .ui-taste-select-toggle-btn.is-active:hover {
@@ -821,7 +816,6 @@
 [data-theme="dark"] .ui-taste-select-toggle-btn.is-active {
   background: #ffffff;
   color: #111111;
-  box-shadow: 0 4px 14px rgba(255, 255, 255, 0.14);
 }
 
 [data-theme="dark"] .ui-taste-select-toggle-btn.is-active:hover {

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import Navbar from './components/navbar/Navbar';
 import Hero from './components/hero/Hero';
+import AppsHero from './components/hero/AppsHero';
 import FilterBar from './components/filter-bar/FilterBar';
 import CardGrid from './components/card-grid/CardGrid';
 import Footer from './components/footer/Footer';
@@ -22,6 +23,7 @@ import SectionsPage from './pages/sections/SectionsPage';
 import SectionDetailPage from './pages/sections/SectionDetailPage';
 import AdminRoute from './components/auth/AdminRoute';
 import AddWebsite from './pages/admin/AddWebsite';
+import ErrorBoundary from './components/common/ErrorBoundary';
 
 function App() {
   const [showLoader, setShowLoader] = useState(true);
@@ -86,13 +88,22 @@ function App() {
         <Route element={
           <>
             <Navbar savedCount={savedCount} theme={theme} toggleTheme={toggleTheme} />
-            <Outlet />
+            <ErrorBoundary>
+              <Outlet />
+            </ErrorBoundary>
             <Footer />
           </>
         }>
           <Route path="/" element={
             <>
               <Hero />
+              <FilterBar />
+              <CardGrid savedItems={savedItems} toggleSave={toggleSave} />
+            </>
+          } />
+          <Route path="/apps" element={
+            <>
+              <AppsHero />
               <FilterBar />
               <CardGrid savedItems={savedItems} toggleSave={toggleSave} />
             </>

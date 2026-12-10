@@ -92,7 +92,6 @@
 .rd-navbar-search:focus-within {
     background: #ffffff;
     border-color: #3B5BFF;
-    box-shadow: 0 0 0 4px rgba(59, 91, 255, 0.1);
 }
 
 [data-theme="dark"] .rd-navbar-search:focus-within {
@@ -144,7 +143,6 @@
     position: absolute;
     background: #ffffff;
     border-radius: 9999px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     top: 4px;
     z-index: 0;
@@ -190,7 +188,6 @@
 
 [data-theme="dark"] .nav-active-pill {
     background: #ffffff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .nav-link:hover:not(.active) {

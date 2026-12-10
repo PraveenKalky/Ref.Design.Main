@@ -103,7 +103,6 @@ body.search-open .navbar-header {
 .rd-navbar-search:focus-within {
     background: #ffffff;
     border-color: #3B5BFF;
-    box-shadow: 0 0 0 4px rgba(59, 91, 255, 0.1);
 }
 
 [data-theme="dark"] .rd-navbar-search:focus-within {
@@ -176,7 +175,6 @@ body.search-open .navbar-header {
     position: absolute;
     background: var(--nav-pill-bg, #000000);
     border-radius: 9999px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     top: 4px;
     z-index: 0;
@@ -227,7 +225,6 @@ body.search-open .navbar-header {
 [data-theme="dark"] .nav-active-pill {
     --nav-pill-bg: #2a2a2a;
     background: var(--nav-pill-bg);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 /* Hover works on ALL links — including active (Home stays usable) */

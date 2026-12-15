@@ -13,6 +13,7 @@ import {
   Send
 } from 'lucide-react';
 import './WebsitePreviewPanel.css';
+import { uiSounds } from '@/lib/sounds/ui';
 import dummyImage from '../../../assets/dummy-preview.jpg';
 import WebsiteMetadataPanel from './WebsiteMetadataPanel';
 import { isVideoMedia } from '../../../utils/mediaUtils';
@@ -65,6 +66,7 @@ export default function WebsitePreviewPanel({
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
+    uiSounds.copy();
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };

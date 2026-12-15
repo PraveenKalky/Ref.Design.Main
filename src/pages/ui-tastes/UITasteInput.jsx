@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'lucide-react';
 import { CaretUpDown, Check, UploadSimple } from '@phosphor-icons/react';
 import UITasteUploadModal from './UITasteUploadModal';
+import { uiSounds } from '@/lib/sounds/ui';
 
 export default function UITasteInput({ onAddPost, isFetching, onUploadSuccess }) {
   const [url, setUrl] = useState('');
@@ -35,6 +36,7 @@ export default function UITasteInput({ onAddPost, isFetching, onUploadSuccess })
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!url.trim()) return;
+    uiSounds.send();
     onAddPost(url, category);
     setUrl('');
   };
@@ -56,8 +58,11 @@ export default function UITasteInput({ onAddPost, isFetching, onUploadSuccess })
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const file = e.dataTransfer.files[0];
       if (file.type.startsWith('image/')) {
+        uiSounds.drop();
         setDroppedFile(file);
         setIsUploadModalOpen(true);
+      } else {
+        uiSounds.error();
       }
     }
   };
@@ -86,7 +91,7 @@ export default function UITasteInput({ onAddPost, isFetching, onUploadSuccess })
             <button
               type="button"
               className="ui-tastes-category-trigger"
-              onClick={(e) => { e.stopPropagation(); setIsCategoryOpen(!isCategoryOpen); }}
+              onClick={(e) => { e.stopPropagation(); uiSounds.tap(); setIsCategoryOpen(!isCategoryOpen); }}
               onKeyDown={(e) => { if (e.key === 'Escape') setIsCategoryOpen(false); }}
               aria-haspopup="listbox"
               aria-expanded={isCategoryOpen}
@@ -108,6 +113,7 @@ export default function UITasteInput({ onAddPost, isFetching, onUploadSuccess })
                   className={`sort-option ${category === opt ? 'selected' : ''}`}
                   onClick={(e) => {
                     e.stopPropagation();
+                    uiSounds.select();
                     setCategory(opt);
                     setIsCategoryOpen(false);
                   }}
@@ -143,6 +149,7 @@ export default function UITasteInput({ onAddPost, isFetching, onUploadSuccess })
           type="button"
           className="ui-tastes-upload-btn"
           onClick={() => {
+            uiSounds.open();
             setDroppedFile(null);
             setIsUploadModalOpen(true);
           }}

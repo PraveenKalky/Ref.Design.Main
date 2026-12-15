@@ -7,7 +7,7 @@ import FilterBar from './components/filter-bar/FilterBar';
 import CardGrid from './components/card-grid/CardGrid';
 import Footer from './components/footer/Footer';
 import { Agentation } from 'agentation';
-import { Routes, Route, Outlet } from 'react-router-dom';
+import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import Fonts from './pages/Fonts';
 import FontDetails from './pages/font-details/FontDetails';
 import UITastesPage from './pages/ui-tastes/UITastesPage';
@@ -24,21 +24,48 @@ import SectionDetailPage from './pages/sections/SectionDetailPage';
 import AdminRoute from './components/auth/AdminRoute';
 import AddWebsite from './pages/admin/AddWebsite';
 import ErrorBoundary from './components/common/ErrorBoundary';
+import { SoundProvider } from '@/lib/sounds';
+import { uiSounds } from '@/lib/sounds/ui';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 function App() {
+  const location = useLocation();
   const [showLoader, setShowLoader] = useState(true);
   const [savedItems, setSavedItems] = useState(() => {
     const saved = localStorage.getItem('dv-saved-items');
     return saved ? JSON.parse(saved) : {};
   });
 
+  // Always start reloads and route switches at the hero instead of restoring stale footer scroll
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname]);
+
   useEffect(() => {
     if (showLoader) {
+      document.body.dataset.preloaderDone = '0';
       document.body.style.overflow = 'hidden';
       document.body.style.height = '100vh';
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     } else {
+      document.body.dataset.preloaderDone = '1';
       document.body.style.overflow = '';
       document.body.style.height = '';
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      window.dispatchEvent(new Event('ref-preloader-done'));
+      gsap.registerPlugin(ScrollTrigger);
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        ScrollTrigger.refresh();
+      });
     }
   }, [showLoader]);
 
@@ -47,14 +74,40 @@ function App() {
   }, [savedItems]);
 
   const toggleSave = (id) => {
-    setSavedItems(prev => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
+    setSavedItems(prev => {
+      const nextSaved = !prev[id];
+      if (nextSaved) {
+        uiSounds.heart();
+      } else {
+        uiSounds.pop();
+      }
+      return {
+        ...prev,
+        [id]: nextSaved
+      };
+    });
   };
 
   const savedCount = Object.values(savedItems).filter(Boolean).length;
   const [theme, setTheme] = useState('light');
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    const saved = localStorage.getItem('dv-sound-enabled');
+    return saved === null ? true : saved === 'true';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('dv-sound-enabled', String(soundEnabled));
+  }, [soundEnabled]);
+
+  const toggleSound = () => {
+    setSoundEnabled(prev => {
+      const next = !prev;
+      if (next) {
+        setTimeout(() => uiSounds.toggleOn(), 0);
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -62,6 +115,11 @@ function App() {
 
   const toggleTheme = () => {
     const nextTheme = theme === 'light' ? 'dark' : 'light';
+    if (nextTheme === 'dark') {
+      uiSounds.toggleOn();
+    } else {
+      uiSounds.toggleOff();
+    }
 
     // View Transitions API: browser snapshots OLD state,
     // we switch theme synchronously, browser animates NEW state revealing over old snapshot.
@@ -80,20 +138,27 @@ function App() {
   };
 
   return (
-    <div className="app-container">
-      {showLoader && <Preloader onComplete={() => setShowLoader(false)} />}
-      
-      <Routes>
-        {/* Core Layout containing global Navbar and Footer */}
-        <Route element={
-          <>
-            <Navbar savedCount={savedCount} theme={theme} toggleTheme={toggleTheme} />
-            <ErrorBoundary>
-              <Outlet />
-            </ErrorBoundary>
-            <Footer />
-          </>
-        }>
+    <SoundProvider enabled={soundEnabled} volume={0.62}>
+      <div className="app-container">
+        {showLoader && <Preloader onComplete={() => setShowLoader(false)} />}
+        
+        <Routes>
+          {/* Core Layout containing global Navbar and Footer */}
+          <Route element={
+            <>
+              <Navbar
+                savedCount={savedCount}
+                theme={theme}
+                toggleTheme={toggleTheme}
+                soundEnabled={soundEnabled}
+                toggleSound={toggleSound}
+              />
+              <ErrorBoundary>
+                <Outlet />
+              </ErrorBoundary>
+              <Footer />
+            </>
+          }>
           <Route path="/" element={
             <>
               <Hero />
@@ -139,6 +204,7 @@ function App() {
       
       <Agentation />
     </div>
+    </SoundProvider>
   );
 }
 

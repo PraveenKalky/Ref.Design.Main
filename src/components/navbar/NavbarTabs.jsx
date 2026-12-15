@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import MegaMenu from './MegaMenu';
 import { megaMenuData, MEGA_MENU_LINKS } from './mega-menu-data';
+import { uiSounds } from '@/lib/sounds/ui';
 
 const ShuffleLabel = ({ text }) => (
   <span className="nav-label">
@@ -121,6 +122,9 @@ const NavbarTabs = () => {
 
     /* ── Click handler — navigate + close mega menu ── */
     const handleClick = (item) => {
+        if (activeLink !== item.name) {
+            uiSounds.navigate();
+        }
         setActiveLink(item.name);
         setActiveMenu(null);
         navigate(item.path);

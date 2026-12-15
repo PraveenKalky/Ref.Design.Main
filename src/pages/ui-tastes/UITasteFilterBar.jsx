@@ -1,5 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, CheckSquare } from 'lucide-react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import gsap from 'gsap';
+import { ChevronDown, CheckSquare, SlidersHorizontal } from 'lucide-react';
 import { 
   CaretDown, 
   MagnifyingGlass, 
@@ -11,46 +12,47 @@ import {
   LinkedinLogo
 } from '@phosphor-icons/react';
 import './UITasteFilterBar.css';
+import { uiSounds } from '@/lib/sounds/ui';
+import iconAllPng from '../../assets/platform-icons/all.png';
+import iconInstagramPng from '../../assets/platform-icons/instagram.png';
+import iconDribbblePng from '../../assets/platform-icons/dribbble.png';
+import iconLinkedinPng from '../../assets/platform-icons/linkedin.png';
+import iconXPng from '../../assets/platform-icons/x.png';
+import iconBehancePng from '../../assets/platform-icons/behance.png';
+import iconPinterestPng from '../../assets/platform-icons/pinterest.png';
+import iconWebPng from '../../assets/platform-icons/web.png';
 
-// Inline SVG brand icons
+// Platform icons
 const IconAll = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none"/>
-  </svg>
+  <img src={iconAllPng} alt="" width={14} height={14} style={{ objectFit: 'contain', display: 'block', imageRendering: '-webkit-optimize-contrast' }} draggable={false} />
 );
 
 const IconInstagram = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-  </svg>
+  <img src={iconInstagramPng} alt="" width={15} height={15} style={{ objectFit: 'contain', display: 'block', imageRendering: '-webkit-optimize-contrast' }} draggable={false} />
 );
 
 const IconX = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.261 5.636 5.903-5.636Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-  </svg>
+  <img src={iconXPng} alt="" width={14} height={14} style={{ objectFit: 'contain', display: 'block', imageRendering: '-webkit-optimize-contrast' }} draggable={false} />
 );
 
 const IconDribbble = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 24C5.385 24 0 18.615 0 12S5.385 0 12 0s12 5.385 12 12-5.385 12-12 12zm10.12-10.358c-.35-.11-3.17-.952-6.384-.438 1.34 3.684 1.887 6.684 1.992 7.308 2.3-1.555 3.936-4.02 4.395-6.87zm-6.115 7.808c-.153-.9-.75-4.032-2.19-7.77l-.066.02c-5.79 2.015-7.86 6.017-8.04 6.4 1.73 1.358 3.92 2.166 6.29 2.166 1.42 0 2.77-.29 4-.814zm-11.62-2.87c.232-.4 3.045-5.055 8.332-6.765.135-.045.27-.084.405-.12-.26-.585-.54-1.167-.832-1.74C7.17 11.775 2.206 11.71 1.756 11.7l-.004.312c0 2.633.998 5.037 2.634 6.855zm-2.42-8.955c.46.008 4.683.026 9.477-1.248-1.698-3.018-3.53-5.558-3.8-5.928-2.868 1.35-5.01 3.99-5.676 7.176zM9.6 2.052c.282.38 2.145 2.914 3.822 6 3.645-1.365 5.19-3.44 5.373-3.702-1.81-1.61-4.19-2.586-6.795-2.586-.477 0-.945.04-1.4.113v.175zm4.815 7.38c.21-.06.42-.12.63-.174-1.74-3.105-3.62-5.696-3.886-6.067-1.897.386-3.58 1.31-4.9 2.612C7.586 6.29 9.383 8.72 10.82 10.785c1.19-.398 2.46-.74 3.596-.953z"/>
-  </svg>
+  <img src={iconDribbblePng} alt="" width={15} height={15} style={{ objectFit: 'contain', display: 'block', imageRendering: '-webkit-optimize-contrast' }} draggable={false} />
 );
 
 const IconBehance = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M6.938 4.503c.702 0 1.34.06 1.92.188.577.13 1.07.33 1.485.61.41.28.733.65.96 1.12.225.47.34 1.05.34 1.73 0 .74-.17 1.36-.507 1.86-.338.5-.837.9-1.502 1.22.906.26 1.576.72 2.022 1.37.448.66.665 1.45.665 2.36 0 .75-.13 1.39-.41 1.93-.28.55-.67 1-.16 1.35-.49.35-1.05.6-1.69.75-.63.148-1.29.225-1.98.225H0V4.51h6.938v-.007zM6.955 9.66c.59 0 1.08-.14 1.447-.42.37-.28.55-.72.55-1.33 0-.33-.057-.61-.174-.84-.116-.23-.28-.42-.49-.57-.21-.14-.45-.24-.724-.3-.27-.06-.57-.09-.89-.09H3.62V9.66h3.336v.002zm.16 5.49c.35 0 .67-.03.97-.1.3-.07.56-.18.79-.34.23-.16.41-.37.54-.63.13-.27.2-.59.2-.97 0-.76-.22-1.31-.67-1.66-.45-.34-1.05-.51-1.81-.51H3.62v4.21h3.495zm8.16-5.19c.5-.48 1.19-.72 2.07-.72.6 0 1.12.14 1.54.42.42.28.76.6 1 .98.24.38.41.79.49 1.24.08.45.12.87.12 1.28v.75H13.5c.05.8.27 1.35.67 1.67.4.32.9.48 1.52.48.48 0 .9-.1 1.26-.31.36-.21.6-.43.72-.66h2.71c-.43 1.08-1.09 1.85-1.97 2.3-.88.45-1.94.67-3.18.67-.87 0-1.64-.13-2.34-.4-.7-.27-1.3-.65-1.79-1.15-.5-.5-.88-1.1-1.16-1.8-.28-.7-.42-1.47-.42-2.3 0-.82.14-1.59.43-2.3.29-.71.69-1.32 1.2-1.83.51-.51 1.11-.9 1.82-1.18.71-.28 1.49-.42 2.33-.42.96 0 1.8.18 2.5.55.7.37 1.27.86 1.72 1.47.45.61.77 1.3.97 2.08.2.78.27 1.59.21 2.44h-7.84c0-.81.22-1.44.65-1.9zM17.06 8.6c-.38-.41-.93-.62-1.65-.62-.48 0-.88.08-1.19.24-.31.16-.56.36-.74.6-.18.24-.31.49-.38.76-.07.27-.11.52-.12.74h4.82c-.06-.77-.35-1.35-.74-1.72zM14.92 4.5h5.41v1.38h-5.41V4.5z"/>
-  </svg>
+  <img src={iconBehancePng} alt="" width={15} height={15} style={{ objectFit: 'contain', display: 'block', imageRendering: '-webkit-optimize-contrast' }} draggable={false} />
 );
 
 const IconPinterest = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 0C5.373 0 0 5.372 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.632-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/>
-  </svg>
+  <img src={iconPinterestPng} alt="" width={15} height={15} style={{ objectFit: 'contain', display: 'block', imageRendering: '-webkit-optimize-contrast' }} draggable={false} />
 );
 
 const IconLinkedIn = () => (
-  <LinkedinLogo size={14} weight="bold" />
+  <img src={iconLinkedinPng} alt="" width={15} height={15} style={{ objectFit: 'contain', display: 'block', imageRendering: '-webkit-optimize-contrast' }} draggable={false} />
+);
+
+const IconWeb = () => (
+  <img src={iconWebPng} alt="" width={15} height={15} style={{ objectFit: 'contain', display: 'block', imageRendering: '-webkit-optimize-contrast' }} draggable={false} />
 );
 
 export const PLATFORM_TABS = [
@@ -61,7 +63,7 @@ export const PLATFORM_TABS = [
   { id: 'X', label: 'X (Twitter)', icon: IconX },
   { id: 'Behance', label: 'Behance', icon: IconBehance },
   { id: 'Pinterest', label: 'Pinterest', icon: IconPinterest },
-  { id: 'Web', label: 'Web', icon: Globe },
+  { id: 'Web', label: 'Web', icon: IconWeb },
 ];
 
 export const UI_TASTES_CATEGORIES = [
@@ -120,6 +122,92 @@ export default function UITasteFilterBar({
   // Manage which dropdown on the right is open ('type' | 'sort' | null)
   const [openDropdown, setOpenDropdown] = useState(null);
   const rightControlsRef = useRef(null);
+  const tabsTrackRef = useRef(null);
+  const tabRefs = useRef({});
+  const activePillRef = useRef(null);
+
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [typedPlaceholder, setTypedPlaceholder] = useState('Search inspirations, creators, or tags...');
+  const searchIconRef = useRef(null);
+
+  // Typewriter cycling placeholder when search input is idle
+  useEffect(() => {
+    if (isSearchFocused || searchQuery) return;
+    const phrases = [
+      'Search inspirations, creators, or tags...',
+      'Try "minimalist fintech dashboard"...',
+      'Search Dribbble shots or Reels...',
+      'Find "3D hero", "GSAP", "typography"...',
+    ];
+    let pIdx = 0;
+    let cIdx = 0;
+    let deleting = false;
+    let timerId;
+
+    const tick = () => {
+      const word = phrases[pIdx];
+      if (!deleting) {
+        cIdx += 1;
+        setTypedPlaceholder(word.slice(0, cIdx));
+        if (cIdx === word.length) {
+          deleting = true;
+          timerId = setTimeout(tick, 1800);
+          return;
+        }
+        timerId = setTimeout(tick, 42);
+      } else {
+        cIdx -= 1;
+        setTypedPlaceholder(word.slice(0, cIdx));
+        if (cIdx === 0) {
+          deleting = false;
+          pIdx = (pIdx + 1) % phrases.length;
+          timerId = setTimeout(tick, 350);
+          return;
+        }
+        timerId = setTimeout(tick, 22);
+      }
+    };
+
+    timerId = setTimeout(tick, 400);
+    return () => clearTimeout(timerId);
+  }, [isSearchFocused, searchQuery]);
+
+  // Subtle periodic wiggle/shake on the search icon alongside the typewriter
+  useEffect(() => {
+    if (isSearchFocused || searchQuery) return;
+    const triggerWiggle = () => {
+      if (!searchIconRef.current) return;
+      gsap.timeline({ overwrite: 'auto' })
+        .to(searchIconRef.current, { rotate: -12, scale: 1.1, duration: 0.12, ease: 'power2.out' })
+        .to(searchIconRef.current, { rotate: 10, scale: 1.1, duration: 0.14, ease: 'power2.inOut' })
+        .to(searchIconRef.current, { rotate: -6, scale: 1.04, duration: 0.12, ease: 'power2.inOut' })
+        .to(searchIconRef.current, { rotate: 0, scale: 1, duration: 0.2, ease: 'power2.out' });
+    };
+    const initial = setTimeout(triggerWiggle, 600);
+    const interval = setInterval(triggerWiggle, 3400);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(interval);
+    };
+  }, [isSearchFocused, searchQuery]);
+
+  // Smooth GSAP sliding pill animation across platform tabs
+  useLayoutEffect(() => {
+    const track = tabsTrackRef.current;
+    const pill = activePillRef.current;
+    const activeEl = tabRefs.current[activePlatform];
+    if (!track || !pill || !activeEl) return;
+
+    const x = activeEl.offsetLeft;
+    const width = activeEl.offsetWidth;
+    gsap.to(pill, {
+      x,
+      width,
+      duration: 0.62,
+      ease: 'elastic.out(1, 0.58)',
+      overwrite: 'auto',
+    });
+  }, [activePlatform]);
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -185,91 +273,207 @@ export default function UITasteFilterBar({
   const currentSortOption = SORT_OPTIONS.find(s => s.id === sortBy) || (sortBy === 'latest' ? SORT_OPTIONS[0] : null) || SORT_OPTIONS[0];
 
   return (
-    <div className="ui-taste-filter-bar">
-      {/* ── ROW 1: Consolidated Bar (Categories Toggle + Source Tabs on Left · Type, Search & Sort on Right) ── */}
+    <div className="ui-taste-filter-bar ui-taste-filter-bar--editorial">
+      {/* ── ROW 1: GSAP Animated Pill Tabs on Left · Wide Search Pill on Right ── */}
       <div className="ui-taste-top-row">
-        {/* Left Side: Circular Chevron + Categories Tab + Social Platform Tabs */}
-        <div className="ui-taste-top-left">
-          <div className="ui-taste-categories-tab-group">
-            <button
-              type="button"
-              className={`collapse-btn ${isCategoriesExpanded ? 'active' : ''}`}
-              onClick={() => setIsCategoriesExpanded(!isCategoriesExpanded)}
-              title={isCategoriesExpanded ? "Collapse Categories" : "Expand Categories"}
-            >
-              <ChevronDown size={16} strokeWidth={3} className="arrow-icon" />
-            </button>
-            <button
-              type="button"
-              className={`filter-tab ${isCategoriesExpanded || selectedCategories.length > 0 ? 'active' : ''}`}
-              onClick={() => setIsCategoriesExpanded(!isCategoriesExpanded)}
-            >
-              <span>Categories</span>
-              {selectedCategories.length > 0 && (
-                <span className="ui-taste-tab-count">{selectedCategories.length}</span>
-              )}
-            </button>
-          </div>
-
-          {/* Social Platforms Pill Tab Track (Untouched, height 40px) */}
-          <div className="ui-taste-tabs-track">
-            {PLATFORM_TABS.map((tab) => {
-              const isActive = activePlatform === tab.id;
-              const IconComponent = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  className={`ui-taste-tab-btn ${isActive ? 'is-active' : ''}`}
-                  onClick={() => setActivePlatform(tab.id)}
-                >
-                  {IconComponent && <IconComponent size={14} weight="bold" />}
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="ui-taste-tabs-track ui-taste-tabs-track--gsap" ref={tabsTrackRef} role="tablist" aria-label="Filter by platform">
+          <span className="ui-taste-active-pill" ref={activePillRef} aria-hidden="true" />
+          {PLATFORM_TABS.map((tab) => {
+            const isActive = activePlatform === tab.id;
+            const IconComponent = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => { tabRefs.current[tab.id] = el; }}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`ui-taste-tab-btn ${isActive ? 'is-active' : ''}`}
+                onClick={(e) => {
+                  uiSounds.select();
+                  const btn = e.currentTarget;
+                  const iconEl = btn.querySelector('.ui-taste-tab-icon');
+                  const textEl = btn.querySelector('.ui-taste-tab-label');
+                  gsap.fromTo(
+                    btn,
+                    { scale: 0.94 },
+                    { scale: 1, duration: 0.36, ease: 'back.out(2)', overwrite: 'auto', clearProps: 'transform' }
+                  );
+                  if (iconEl) {
+                    gsap.fromTo(
+                      iconEl,
+                      { scale: 0.72, rotate: -10 },
+                      { scale: 1, rotate: 0, duration: 0.42, ease: 'back.out(2.2)', overwrite: 'auto', clearProps: 'transform' }
+                    );
+                  }
+                  if (textEl) {
+                    gsap.fromTo(
+                      textEl,
+                      { y: 2, opacity: 0.7 },
+                      { y: 0, opacity: 1, duration: 0.28, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform,opacity' }
+                    );
+                  }
+                  setActivePlatform(tab.id);
+                }}
+              >
+                {IconComponent && (
+                  <span className="ui-taste-tab-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
+                    <IconComponent size={14} weight="bold" />
+                  </span>
+                )}
+                <span className="ui-taste-tab-label">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Right Side: Type Dropdown + Search Pill + Sort Dropdown (40px) */}
-        <div className="ui-taste-top-right" ref={rightControlsRef}>
+        <div className="ui-taste-top-right">
+          <div className="ui-taste-search-pill ui-taste-search-pill--wide" style={{ position: 'relative' }}>
+            <span ref={searchIconRef} style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+              <MagnifyingGlass size={15} weight="bold" className="ui-taste-search-icon" />
+            </span>
+            <input
+              type="text"
+              placeholder={isSearchFocused ? 'Search inspirations, creators, or tags...' : ''}
+              value={searchQuery}
+              onFocus={() => {
+                setIsSearchFocused(true);
+                if (searchIconRef.current) {
+                  gsap.fromTo(
+                    searchIconRef.current,
+                    { scale: 0.82, rotate: -16 },
+                    { scale: 1.14, rotate: 0, duration: 0.42, ease: 'back.out(2.2)', overwrite: 'auto' }
+                  );
+                }
+              }}
+              onBlur={() => {
+                setIsSearchFocused(false);
+                if (searchIconRef.current) {
+                  gsap.to(searchIconRef.current, { scale: 1, rotate: 0, duration: 0.28, ease: 'power2.out', overwrite: 'auto' });
+                }
+              }}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (searchIconRef.current) {
+                  gsap.fromTo(
+                    searchIconRef.current,
+                    { scale: 1.2 },
+                    { scale: 1.05, duration: 0.24, ease: 'power2.out', overwrite: 'auto' }
+                  );
+                }
+              }}
+              className="ui-taste-search-input"
+            />
+            {!isSearchFocused && !searchQuery && (
+              <span className="ui-taste-custom-placeholder" aria-hidden="true">
+                {typedPlaceholder}
+                <span className="ui-taste-typewriter-cursor" />
+              </span>
+            )}
+            {searchQuery && (
+              <button
+                type="button"
+                className="ui-taste-search-clear"
+                onClick={() => {
+                  uiSounds.pop();
+                  setSearchQuery('');
+                }}
+                aria-label="Clear search"
+              >
+                <XPhosphor size={12} weight="bold" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── ROW 2: TAGS Strip (Horizontal Scrollable Borderless Category Pills) ── */}
+      <div className="ui-taste-tags-row">
+        <span className="ui-taste-tags-label">TAGS</span>
+        <div className="ui-taste-tags-strip" role="group" aria-label="Category tags">
+          {UI_TASTES_CATEGORIES.map((cat) => {
+            const isSelected = selectedCategories.includes(cat);
+            return (
+              <button
+                key={cat}
+                type="button"
+                className={`ui-taste-tag-chip ${isSelected ? "is-selected" : ""}`}
+                onClick={() => {
+                  uiSounds.select();
+                  toggleCategory(cat);
+                }}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ── ROW 3: Editorial Count + Reset (Left) · Type + Sort + Select (Right) ── */}
+      <div className="ui-taste-bottom-row">
+        <div className="ui-taste-bottom-left">
+          <span className="ui-taste-count-label">
+            {filteredCount} {filteredCount === 1 ? "INSPIRATION" : "INSPIRATIONS"}
+          </span>
+          {hasAnyActiveFilter && (
+            <button
+              type="button"
+              className="ui-taste-reset-link"
+              onClick={() => {
+                uiSounds.pop();
+                setSelectedCategories([]);
+                onResetFilters();
+              }}
+            >
+              Reset
+            </button>
+          )}
+        </div>
+
+        <div className="ui-taste-bottom-right" ref={rightControlsRef}>
           {/* Type Dropdown */}
           <div className="ui-taste-dropdown-wrapper">
             <button
               type="button"
-              className={`ui-taste-dropdown-btn ${openDropdown === 'type' ? 'is-open' : ''} ${isTypeActive ? 'is-active' : ''}`}
-              onClick={() => setOpenDropdown(openDropdown === 'type' ? null : 'type')}
+              className={`ui-taste-dropdown-btn ${openDropdown === "type" ? "is-open" : ""} ${isTypeActive ? "is-active" : ""}`}
+              onClick={() => {
+                uiSounds.tap();
+                setOpenDropdown(openDropdown === "type" ? null : "type");
+              }}
               aria-haspopup="listbox"
-              aria-expanded={openDropdown === 'type'}
+              aria-expanded={openDropdown === "type"}
             >
               <span>Type: <strong>{currentTypeOption.label}</strong></span>
-              <CaretDown 
-                size={12} 
-                weight="bold" 
-                className={`ui-taste-caret ${openDropdown === 'type' ? 'is-open' : ''}`} 
+              <CaretDown
+                size={12}
+                weight="bold"
+                className={`ui-taste-caret ${openDropdown === "type" ? "is-open" : ""}`}
               />
             </button>
 
-            {openDropdown === 'type' && (
+            {openDropdown === "type" && (
               <div className="ui-taste-dropdown-menu" role="listbox">
-                {TYPE_OPTIONS.map((typeOpt) => {
-                  const isSelected = (!selectedType && typeOpt.id === 'all') || selectedType === typeOpt.id;
-                  const IconComp = typeOpt.icon;
+                {TYPE_OPTIONS.map((opt) => {
+                  const Icon = opt.icon;
+                  const isSelected = selectedType === opt.id;
                   return (
                     <button
-                      key={typeOpt.id}
+                      key={opt.id}
                       type="button"
                       role="option"
                       aria-selected={isSelected}
-                      className={`ui-taste-dropdown-item ${isSelected ? 'is-selected' : ''}`}
+                      className={`ui-taste-dropdown-item ${isSelected ? "is-selected" : ""}`}
                       onClick={() => {
-                        setSelectedType(typeOpt.id);
+                        uiSounds.select();
+                        setSelectedType(opt.id);
                         setOpenDropdown(null);
                       }}
                     >
                       <span className="ui-taste-item-label">
-                        {IconComp && <IconComp size={14} weight="bold" />}
-                        {typeOpt.label}
+                        {Icon && <Icon size={14} weight="bold" />}
+                        <span>{opt.label}</span>
+                        <span className="cfe-tag-count ui-taste-dropdown-count">{filteredCount}</span>
                       </span>
                       {isSelected && <Check size={13} weight="bold" />}
                     </button>
@@ -279,57 +483,39 @@ export default function UITasteFilterBar({
             )}
           </div>
 
-          {/* Search Pill */}
-          <div className="ui-taste-search-pill">
-            <MagnifyingGlass size={15} weight="bold" className="ui-taste-search-icon" />
-            <input
-              type="text"
-              placeholder="Search..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="ui-taste-search-input"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                className="ui-taste-search-clear"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-              >
-                <XPhosphor size={12} weight="bold" />
-              </button>
-            )}
-          </div>
-
           {/* Sort Dropdown */}
           <div className="ui-taste-dropdown-wrapper">
             <button
               type="button"
-              className={`ui-taste-dropdown-btn ${openDropdown === 'sort' ? 'is-open' : ''} ${isSortActive ? 'is-active' : ''}`}
-              onClick={() => setOpenDropdown(openDropdown === 'sort' ? null : 'sort')}
+              className={`ui-taste-dropdown-btn ${openDropdown === "sort" ? "is-open" : ""} ${isSortActive ? "is-active" : ""}`}
+              onClick={() => {
+                uiSounds.tap();
+                setOpenDropdown(openDropdown === "sort" ? null : "sort");
+              }}
               aria-haspopup="listbox"
-              aria-expanded={openDropdown === 'sort'}
+              aria-expanded={openDropdown === "sort"}
             >
               <span>Sort: <strong>{currentSortOption.label}</strong></span>
-              <CaretDown 
-                size={12} 
-                weight="bold" 
-                className={`ui-taste-caret ${openDropdown === 'sort' ? 'is-open' : ''}`} 
+              <CaretDown
+                size={12}
+                weight="bold"
+                className={`ui-taste-caret ${openDropdown === "sort" ? "is-open" : ""}`}
               />
             </button>
 
-            {openDropdown === 'sort' && (
+            {openDropdown === "sort" && (
               <div className="ui-taste-dropdown-menu align-right" role="listbox">
                 {SORT_OPTIONS.map((opt) => {
-                  const isSelected = (!sortBy && opt.id === 'newest') || sortBy === opt.id || (sortBy === 'latest' && opt.id === 'newest');
+                  const isSelected = (!sortBy && opt.id === "newest") || sortBy === opt.id || (sortBy === "latest" && opt.id === "newest");
                   return (
                     <button
                       key={opt.id}
                       type="button"
                       role="option"
                       aria-selected={isSelected}
-                      className={`ui-taste-dropdown-item ${isSelected ? 'is-selected' : ''}`}
+                      className={`ui-taste-dropdown-item ${isSelected ? "is-selected" : ""}`}
                       onClick={() => {
+                        uiSounds.select();
                         setSortBy(opt.id);
                         setOpenDropdown(null);
                       }}
@@ -350,9 +536,12 @@ export default function UITasteFilterBar({
           {onToggleSelectMode && (
             <button
               type="button"
-              className={`ui-taste-select-toggle-btn ${isSelectMode ? 'is-active' : ''}`}
-              onClick={onToggleSelectMode}
-              title={isSelectMode ? 'Exit Selection Mode' : 'Select items to delete or organize'}
+              className={`ui-taste-select-toggle-btn ${isSelectMode ? "is-active" : ""}`}
+              onClick={() => {
+                isSelectMode ? uiSounds.toggleOff() : uiSounds.toggleOn();
+                onToggleSelectMode();
+              }}
+              title={isSelectMode ? "Exit Selection Mode" : "Select items to delete or organize"}
               aria-pressed={isSelectMode}
             >
               {isSelectMode ? (
@@ -369,69 +558,6 @@ export default function UITasteFilterBar({
                   <span>Select</span>
                 </>
               )}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* ── FULL-WIDTH EXPANDABLE CATEGORIES TRAY (Ref.Design Existing Design) ── */}
-      <div className={`filter-categories-wrapper ui-taste-categories-wrapper ${isCategoriesExpanded ? 'expanded' : ''}`}>
-        <div className="filter-categories-inner">
-          <div className="category-filter-expanded">
-            {/* Multi-Row Categories Text Grid (20px font with hover count pill) */}
-            <div className="cfe-tags-grid ui-taste-categories-grid">
-              {UI_TASTES_CATEGORIES.map((cat) => {
-                const isSelected = selectedCategories.includes(cat);
-                const count = categoryCounts[cat] || 0;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    className={`cfe-tag ui-taste-cfe-tag ${isSelected ? 'selected' : ''}`}
-                    onClick={() => toggleCategory(cat)}
-                  >
-                    <span>{cat}</span>
-                    <span className="cfe-tag-count ui-taste-tag-count">{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Active Multi-Select Chips Row */}
-            {selectedCategories.length > 0 && (
-              <div className="cfe-chips-container ui-taste-chips-container">
-                {selectedCategories.map((cat) => (
-                  <div key={cat} id={`chip-${cat}`} className="cfe-chip selected-chip">
-                    <span>{cat}</span>
-                    <button
-                      type="button"
-                      className="cfe-chip-remove"
-                      onClick={() => removeCategory(cat)}
-                      aria-label={`Remove ${cat}`}
-                    >
-                      <XPhosphor size={14} weight="bold" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* ── ROW 2: Bottom Status Row (Result Count on Left + Reset) ── */}
-      <div className="ui-taste-bottom-row">
-        <div className="ui-taste-bottom-left">
-          <span className="ui-taste-count-text">
-            {filteredCount} {filteredCount === 1 ? 'Inspiration' : 'Inspirations'}
-          </span>
-          {hasAnyActiveFilter && (
-            <button
-              type="button"
-              className="ui-taste-reset-btn"
-              onClick={onResetFilters}
-            >
-              Reset
             </button>
           )}
         </div>

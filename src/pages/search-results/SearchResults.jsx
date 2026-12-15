@@ -4,6 +4,7 @@ import { X, Lock, Search } from 'lucide-react';
 import { Card } from '../../components/card-grid/CardGrid';
 import { cardsData } from './mock-data';
 import { TAB_CONTENT } from '../../components/navbar/SearchOverlay';
+import { useEditorialCurtainScroll } from '@/hooks/useEditorialCurtainScroll';
 import './search-results.css';
 import '../../components/card-grid/card-grid.css';
 
@@ -31,6 +32,7 @@ export default function SearchResults({ savedItems, toggleSave }) {
   const query = searchParams.get('q') || '';
   
   // Filter tabs state: 'all' | 'flows' | 'screens' | 'products' | 'ui-elements'
+  const resultsRef = React.useRef(null);
   const [activeFilterTab, setActiveFilterTab] = useState('all');
 
   // Sync scroll to top on query change
@@ -300,8 +302,21 @@ export default function SearchResults({ savedItems, toggleSave }) {
 
   const hasResults = counts.all > 0;
 
+  useEditorialCurtainScroll(
+    resultsRef,
+    {
+      cardSelector: '.card-container',
+      mediaSelector: '.card-image-wrapper',
+      innerSelector: '.card-image',
+      radius: '14px',
+      batchMax: 4,
+      enabled: hasResults,
+    },
+    [query, activeFilterTab, counts.all]
+  );
+
   return (
-    <div className="search-results-page">
+    <div className="search-results-page" ref={resultsRef}>
       {/* ── Top Filter Tabs ── */}
       <div className="sr-filter-tabs">
         <button

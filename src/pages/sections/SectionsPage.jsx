@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEditorialCurtainScroll } from '@/hooks/useEditorialCurtainScroll';
 import { 
   ChevronDown, 
   X as XIcon, 
@@ -173,6 +174,7 @@ export default function SectionsPage() {
   const scrollPosRef = useRef(0);
   const currentVelocityRef = useRef(0.05); // initialized at 50% slower base velocity
   const scrollVelocityRef = useRef(0);
+  const sectionsGridRef = useRef(null);
   const lastScrollYRef = useRef(typeof window !== 'undefined' ? window.scrollY : 0);
   const lastScrollTimeRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
 
@@ -611,6 +613,19 @@ export default function SectionsPage() {
     navigate(`/sections/${id}`);
   }, [navigate]);
 
+  useEditorialCurtainScroll(
+    sectionsGridRef,
+    {
+      cardSelector: '.section-card-container',
+      mediaSelector: '.section-card-image-wrapper',
+      innerSelector: '.section-card-image',
+      radius: '14px',
+      batchMax: 4,
+      enabled: !loading && sections.length > 0,
+    },
+    [currentPage, columnCount, loading, sections.length > 0, sourceFilter, sortBy, selectedCategories.join(',')]
+  );
+
   return (
     <div className="sections-page">
       {/* ── Craftwork-Inspired Atmospheric Hero ── */}
@@ -903,7 +918,7 @@ export default function SectionsPage() {
             </div>
           </div>
         ) : (
-          <div className="sections-masonry-grid">
+          <div className="sections-masonry-grid" ref={sectionsGridRef}>
             {columns.map((colCards, colIdx) => (
               <div key={colIdx} className="sections-masonry-col">
                 {colCards.map(sec => (

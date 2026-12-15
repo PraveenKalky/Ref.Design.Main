@@ -499,6 +499,83 @@ async function uploadToStorage(mediaUrl: string, platformHint: string = 'instagr
   }
 }
 
+function extractVideoFromHtml(html: string): string | null {
+  if (!html) return null;
+
+  const vvMatches = [...html.matchAll(/"video_versions"\s*:\s*(\[\s*\{[\s\S]*?\}\s*\])/g)];
+  for (const m of vvMatches) {
+    try {
+      const raw = m[1].replace(/\\u0026/g, '&').replace(/\\\//g, '/');
+      const versions = JSON.parse(raw);
+      if (Array.isArray(versions) && versions.length > 0) {
+        const valid = versions.filter((v: any) => v.url && typeof v.url === 'string');
+        if (valid.length > 0) {
+          valid.sort((a: any, b: any) => ((b.width || 0) * (b.height || 0)) - ((a.width || 0) * (a.height || 0)));
+          return valid[0].url;
+        }
+      }
+    } catch {
+      // Continue scanning other video_versions blocks
+    }
+  }
+
+  const videoUrlMatch = html.match(/"video_url"\s*:\s*"([^"]+)"/i);
+  if (videoUrlMatch && videoUrlMatch[1]) {
+    return videoUrlMatch[1].replace(/\\u0026/g, '&').replace(/\\\//g, '/');
+  }
+
+  const ogVideoMatch =
+    html.match(/<meta[^>]+property=["']og:video:secure_url["'][^>]+content=["']([^"']+)["']/i) ||
+    html.match(/<meta[^>]+property=["']og:video["'][^>]+content=["']([^"']+)["']/i);
+  if (ogVideoMatch && ogVideoMatch[1]) {
+    return decodeHTMLEntities(ogVideoMatch[1]);
+  }
+
+  return null;
+}
+
+async function resolvePlayableVideoUrl(url: string): Promise<string | null> {
+  const cleanInstagramUrl = url.includes('instagram.com') ? url.split('?')[0] : url;
+  const attempts = [
+    {
+      target: cleanInstagramUrl,
+      ua: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    },
+    {
+      target: url,
+      ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    },
+  ];
+
+  for (const attempt of attempts) {
+    try {
+      const res = await fetch(attempt.target, {
+        headers: {
+          'User-Agent': attempt.ua,
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'en-US,en;q=0.9',
+          'Cache-Control': 'no-cache',
+        },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!res.ok) continue;
+      const html = await res.text();
+      const found = extractVideoFromHtml(html);
+      if (found) return found;
+    } catch {
+      // Try next strategy
+    }
+  }
+
+  const scraperHtml = await tryScrapingService(cleanInstagramUrl);
+  if (scraperHtml) {
+    const found = extractVideoFromHtml(scraperHtml);
+    if (found) return found;
+  }
+
+  return null;
+}
+
 async function fetchMetadata(url: string): Promise<{
   mediaUrl: string | null;
   description: string;
@@ -780,6 +857,22 @@ serve(async (req) => {
 
   try {
     const body = await req.json();
+
+    // ── Scenario 0: Resolve live playable video stream (.mp4) on demand ──
+    if (body.action === 'resolve-video' && body.url) {
+      console.log(`[resolve-video] Resolving stream for: ${body.url}`);
+      const videoUrl = await resolvePlayableVideoUrl(body.url);
+      if (videoUrl) {
+        return new Response(
+          JSON.stringify({ status: 'success', data: { videoUrl } }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(
+        JSON.stringify({ status: 'unavailable', message: 'Direct video stream not available for this post.' }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // ── Scenario 1: React frontend direct metadata request ──
     if (body.url && !body.message) {

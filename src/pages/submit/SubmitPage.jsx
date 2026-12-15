@@ -7,6 +7,7 @@ import DynamicList from './components/DynamicList';
 import TagsDropdown from './components/TagsDropdown';
 import MockCaptcha from './components/MockCaptcha';
 import { normaliseUrl, validateSubmitForm } from './utils/validation';
+import { uiSounds } from '@/lib/sounds/ui';
 import './SubmitPage.css';
 
 export default function SubmitPage() {
@@ -74,6 +75,7 @@ export default function SubmitPage() {
     const validationErrors = validateSubmitForm(formData);
 
     if (Object.keys(validationErrors).length > 0) {
+      uiSounds.error();
       setErrors(validationErrors);
       // Scroll to the first error roughly
       window.scrollTo({ top: 200, behavior: 'smooth' });
@@ -82,12 +84,14 @@ export default function SubmitPage() {
 
     // 2. Auth check
     if (!user) {
+      uiSounds.tap();
       // If not authenticated, we open the modal and halt submission
       // Data is preserved in state
       window.dispatchEvent(new CustomEvent('open-login'));
       return;
     }
 
+    uiSounds.send();
     setIsSubmitting(true);
 
     try {
@@ -117,10 +121,12 @@ export default function SubmitPage() {
         if (dbError) throw dbError;
       }
 
+      uiSounds.success();
       setSuccess(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       console.error(err);
+      uiSounds.error();
       setMainError(err.message || 'An error occurred while submitting.');
     } finally {
       setIsSubmitting(false);

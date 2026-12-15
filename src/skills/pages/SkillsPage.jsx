@@ -7,6 +7,8 @@ import React, {
 } from 'react';
 import { Search, Copy, Check } from 'lucide-react';
 import { skillsData, SKILLS_CATEGORIES, formatStars } from '../data/skillsData';
+import { uiSounds } from '@/lib/sounds/ui';
+import { useEditorialCurtainScroll } from '@/hooks/useEditorialCurtainScroll';
 import '../styles/skills.css';
 
 /* ── GitHub Icon (Phosphor / exact custom SVG) ──────────────────── */
@@ -83,6 +85,7 @@ const CopyButton = ({ skill }) => {
 
     try {
       navigator.clipboard.writeText(skill.installCommand);
+      uiSounds.copy();
     } catch {
       // Fallback
     }
@@ -227,6 +230,7 @@ const SkillsPage = () => {
 
   const stickyRef = useRef(null);
   const groupRefs = useRef({});
+  const contentRef = useRef(null);
 
   // Detect mobile breakpoint
   useEffect(() => {
@@ -295,6 +299,19 @@ const SkillsPage = () => {
     0
   );
 
+  useEditorialCurtainScroll(
+    contentRef,
+    {
+      cardSelector: '.skills-row',
+      mediaSelector: null,
+      innerSelector: null,
+      radius: '12px',
+      batchMax: 6,
+      enabled: totalVisible > 0,
+    },
+    [activeCategory, query, totalVisible > 0]
+  );
+
   return (
     <div className="skills-page">
 
@@ -343,7 +360,7 @@ const SkillsPage = () => {
       </div>
 
       {/* ── Skill Groups ─────────────────────────────────────────── */}
-      <main className="skills-content">
+      <main className="skills-content" ref={contentRef}>
         {totalVisible === 0 && (
           <div className="skills-empty">
             No skills match <strong>"{query}"</strong>

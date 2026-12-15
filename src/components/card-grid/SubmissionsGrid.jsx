@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Card } from './CardGrid';
 import { ConfirmationModal } from '../modal/Modal';
 import Pagination from '../pagination/Pagination';
+import { useEditorialCurtainScroll } from '@/hooks/useEditorialCurtainScroll';
 import './card-grid.css';
 
 export default function SubmissionsGrid({ selectedCategory }) {
+  const gridRef = useRef(null);
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -211,6 +213,19 @@ export default function SubmissionsGrid({ selectedCategory }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  useEditorialCurtainScroll(
+    gridRef,
+    {
+      cardSelector: '.card-container',
+      mediaSelector: '.card-image-wrapper',
+      innerSelector: '.card-image',
+      radius: '14px',
+      batchMax: 4,
+      enabled: !loading && !fetchError && submissions.length > 0,
+    },
+    [currentPage, selectedCategory, loading, submissions.length > 0]
+  );
+
   if (fetchError) {
     return (
       <section className="card-grid-section" style={{ minHeight: '50vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'red' }}>
@@ -252,7 +267,7 @@ export default function SubmissionsGrid({ selectedCategory }) {
         </button>
       </div>
 
-      <div className="card-grid">
+      <div className="card-grid" ref={gridRef}>
         {currentCards.map((sub) => (
           <Card 
             key={sub.id} 

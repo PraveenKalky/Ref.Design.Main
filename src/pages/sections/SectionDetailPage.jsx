@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { uiSounds } from '@/lib/sounds/ui';
 import { 
   Crop, 
   Bookmark, 
@@ -500,6 +501,7 @@ export default function SectionDetailPage() {
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
+    uiSounds.copy();
     setCopiedLink(true);
     addToast('Link copied to clipboard');
     setTimeout(() => setCopiedLink(false), 2000);
@@ -507,6 +509,7 @@ export default function SectionDetailPage() {
 
   const handleDownload = async () => {
     if (!currentMediaUrl) return;
+    uiSounds.receive();
     addToast('Starting download...');
     try {
       const resp = await fetch(currentMediaUrl);

@@ -4,13 +4,19 @@ import NavbarTabs from './NavbarTabs';
 import NavbarActions from './NavbarActions';
 import './navbar.css';
 
-const Navbar = ({ savedCount, theme, toggleTheme }) => {
+const Navbar = ({ savedCount, theme, toggleTheme, soundEnabled, toggleSound }) => {
   return (
     <header className="navbar-header">
       <nav className="navbar-nav">
         <NavbarBrand />
         <NavbarTabs />
-        <NavbarActions savedCount={savedCount} theme={theme} toggleTheme={toggleTheme} />
+        <NavbarActions
+          savedCount={savedCount}
+          theme={theme}
+          toggleTheme={toggleTheme}
+          soundEnabled={soundEnabled}
+          toggleSound={toggleSound}
+        />
       </nav>
     </header>
   );

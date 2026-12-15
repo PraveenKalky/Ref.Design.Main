@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import './modal.css';
+import { uiSounds } from '@/lib/sounds/ui';
 
 /**
  * Global Standard Modal Component
@@ -23,8 +24,25 @@ export default function Modal({
   overlayClassName = '',
   role = 'dialog',
   ariaLabelledBy,
-  ariaDescribedBy
+  ariaDescribedBy,
+  openTone = 'open'
 }) {
+  const wasOpenRef = useRef(false);
+
+  // Sync subtle tactile open/close sound transitions
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      if (openTone === 'warning') {
+        uiSounds.warning();
+      } else {
+        uiSounds.open();
+      }
+    } else if (!isOpen && wasOpenRef.current) {
+      uiSounds.close();
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen, openTone]);
+
   // Body scroll lock and Escape key listener
   useEffect(() => {
     if (!isOpen) return;
@@ -149,6 +167,7 @@ export function ConfirmationModal({
       size={size}
       maxWidth={maxWidth}
       closeOnOverlayClick={!isLoading}
+      openTone={isDanger ? 'warning' : 'open'}
     >
       {title && <h3 className="admin-modal-title">{title}</h3>}
 

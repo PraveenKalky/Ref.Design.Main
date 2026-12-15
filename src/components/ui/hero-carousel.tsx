@@ -18,6 +18,7 @@ import {
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { uiSounds } from "@/lib/sounds/ui"
 
 export interface HeroCarouselItem {
   /** Stable key; falls back to the index. @default undefined */
@@ -243,10 +244,13 @@ export function HeroCarousel({
   const index = clamp(controlled ?? uncontrolled, 0, Math.max(0, last))
 
   const go = React.useCallback(
-    (next: number) => {
+    (next: number, userInitiated = false) => {
       const clamped = clamp(next, 0, Math.max(0, last))
       if (controlled === undefined) setUncontrolled(clamped)
-      if (clamped !== index) onIndexChange?.(clamped)
+      if (clamped !== index) {
+        if (userInitiated) uiSounds.swipe()
+        onIndexChange?.(clamped)
+      }
     },
     [controlled, index, last, onIndexChange]
   )
@@ -312,7 +316,7 @@ export function HeroCarousel({
       if (now < until) return
       acc += delta
       if (Math.abs(acc) < WHEEL_THRESHOLD) return
-      go(index + Math.sign(acc))
+      go(index + Math.sign(acc), true)
       acc = 0
       until = now + WHEEL_COOLDOWN
     }
@@ -396,7 +400,7 @@ export function HeroCarousel({
         }
         if (!(e.key in keys)) return
         e.preventDefault()
-        go(keys[e.key]!)
+        go(keys[e.key]!, true)
       }}
       onPointerMove={handlePointerMove}
       onPointerEnter={() => {
@@ -631,7 +635,7 @@ export function HeroCarousel({
                   if (isActive) {
                     onActiveClick?.(item, i)
                   } else {
-                    go(i)
+                    go(i, true)
                   }
                 }}
                 whileTap={{ scale: 0.97 }}
@@ -711,7 +715,7 @@ export function HeroCarousel({
                 key={item.id ?? i}
                 type="button"
                 aria-label={`Go to slide ${i + 1}`}
-                onClick={() => go(i)}
+                onClick={() => go(i, true)}
                 className="relative h-[2px] flex-1 overflow-hidden rounded-full transition-all duration-200 hover:h-[4px]"
                 style={{ backgroundColor: railTrackBg }}
               >
@@ -760,7 +764,7 @@ export function HeroCarousel({
             aria-label="Previous slide"
             whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.92 }}
-            onClick={() => go(index === 0 ? last : index - 1)}
+            onClick={() => go(index === 0 ? last : index - 1, true)}
             className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors outline-none"
             style={{ backgroundColor: pillBg, color: fgColor }}
           >
@@ -771,7 +775,7 @@ export function HeroCarousel({
             aria-label="Next slide"
             whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.92 }}
-            onClick={() => go(index === last ? 0 : index + 1)}
+            onClick={() => go(index === last ? 0 : index + 1, true)}
             className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors outline-none"
             style={{ backgroundColor: pillBg, color: fgColor }}
           >

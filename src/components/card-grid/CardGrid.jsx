@@ -5,6 +5,7 @@ import { cardsData } from './cards-data';
 import Pagination from '../pagination/Pagination';
 import { isVideoMedia } from '../../utils/mediaUtils';
 import { ConfirmationModal } from '../modal/Modal';
+import { useEditorialCurtainScroll } from '@/hooks/useEditorialCurtainScroll';
 import './card-grid.css';
 
 export const Card = ({ 
@@ -153,6 +154,7 @@ export const Card = ({
 
 export default function CardGrid({ savedItems, toggleSave }) {
   const [currentPage, setCurrentPage] = useState(1);
+  const gridRef = useRef(null);
   const cardsPerPage = 24;
   
   const totalPages = Math.ceil(cardsData.length / cardsPerPage);
@@ -165,9 +167,21 @@ export default function CardGrid({ savedItems, toggleSave }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  useEditorialCurtainScroll(
+    gridRef,
+    {
+      cardSelector: '.card-container',
+      mediaSelector: '.card-image-wrapper',
+      innerSelector: '.card-image',
+      radius: '14px',
+      batchMax: 4,
+    },
+    [currentPage]
+  );
+
   return (
     <section className="card-grid-section">
-      <div className="card-grid">
+      <div className="card-grid" ref={gridRef}>
         {currentCards.map((card) => (
           <Card 
             key={card.id} 

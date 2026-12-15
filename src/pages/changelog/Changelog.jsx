@@ -3,6 +3,66 @@ import './Changelog.css';
 
 const changelogData = [
   {
+    version: '1.18.0',
+    date: 'Tuesday, December 15, 2026',
+    description: 'Polished the UI/UX Tastes filter bar with custom platform icons, GSAP Elastic Liquid Pill tabs, typewriter search & comment inputs, and a threaded comment system in the post preview.',
+    groups: [
+      {
+        type: 'New',
+        title: 'Features',
+        badgeClass: 'new',
+        items: [
+          'Added a borderless squircle Add comment thread card in UITasteDetailModal with gradient avatars, vertical thread connectors, timestamps, per-comment delete, and localStorage persistence.',
+          'Added Copy Link and Share circular icon buttons to the post preview header and relocated the platform badge into the tag row above the title.',
+          'Added a Typewriter Cycling Placeholder with a blinking cursor indicator to both the UI/UX Tastes search bar and the comment input.'
+        ]
+      },
+      {
+        type: 'Improvement',
+        title: 'Enhancements',
+        badgeClass: 'improvement',
+        items: [
+          'Updated UI/UX Tastes platform tabs with custom brand icons (All, Instagram, Dribbble, LinkedIn, X, Behance, Pinterest, Web), uniform 3px track spacing, and the combined Elastic Liquid Pill + Silk Inertia Glide GSAP animation.',
+          'Added a subtle periodic GSAP wiggle animation to the search icon alongside the typewriter placeholder and increased vertical spacing between filter rows to 20px.',
+          'Converted the post preview bottom action bar into a single-row split layout with Open Original Post on the left and circular icon-only Save, Edit, and Delete buttons on the right.'
+        ]
+      },
+      {
+        type: 'Fix',
+        title: 'Bug Fixes',
+        badgeClass: 'fix',
+        items: [
+          'Fixed dark-theme hover text color on UI/UX Tastes platform tabs so labels stay white instead of turning black.',
+          'Fixed comment box flex-shrink clipping on posts with long descriptions so the comment card and input remain consistent across all posts.'
+        ]
+      }
+    ]
+  },
+  {
+    version: '1.17.0',
+    date: 'Monday, December 14, 2026',
+    description: 'Expanded the UI/UX Tastes library with 17 curated design, motion, and AI tool inspirations, and finalized reusable HeroCarousel integration support.',
+    groups: [
+      {
+        type: 'New',
+        title: 'Features',
+        badgeClass: 'new',
+        items: [
+          'Imported 17 curated UI/UX, motion design, 3D craft, and AI workflow inspirations into UI/UX Tastes across Landing Pages, Components, SaaS, Cards, and Mobile App categories.',
+          'Resolved and categorized unlabelled Instagram video and reel entries with full creator attribution and archived media assets via the telegram-bot Edge Function.'
+        ]
+      },
+      {
+        type: 'Improvement',
+        title: 'Enhancements',
+        badgeClass: 'improvement',
+        items: [
+          'Finalized the reusable HeroCarousel shadcn/TypeScript template (src/components/ui/hero-carousel.tsx & src/components/ui/demo.tsx) with proportional ResizeObserver sizing, offscreen canvas luminance contrast, and GPU-composited cursor parallax.'
+        ]
+      }
+    ]
+  },
+  {
     version: '1.16.0',
     date: 'Thursday, December 10, 2026',
     description: 'Redesigned the Home Hero with an interactive Clothesline Gallery, launched the Apps showcase with a custom WebGL hero, and rebuilt the 404 page in 3D.',

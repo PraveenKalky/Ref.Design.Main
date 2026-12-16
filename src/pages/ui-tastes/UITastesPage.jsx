@@ -733,7 +733,7 @@ export default function UITastesPage({ savedItems, toggleSave }) {
       />
 
       {/* Toast Notification Container */}
-      <div className="lm-toast-container">
+      <div className="lm-toast-container" style={{ zIndex: 999999 }}>
         <AnimatePresence>
           {toasts.map(toast => (
             <motion.div

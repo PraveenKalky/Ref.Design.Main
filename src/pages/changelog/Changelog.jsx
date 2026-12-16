@@ -3,6 +3,32 @@ import './Changelog.css';
 
 const changelogData = [
   {
+    version: '1.19.0',
+    date: 'Wednesday, December 16, 2026',
+    description: 'Redesigned the UI/UX Tastes Share modal with GSAP Morphing Pill & Staggered Icon Cascade animations, SVG stroke-draw copy feedback, built-in Edit Inspiration modal, and curated Instagram collection imports.',
+    groups: [
+      {
+        type: 'New',
+        title: 'Features',
+        badgeClass: 'new',
+        items: [
+          'Added a borderless Share modal in UITasteDetailModal with original social icons (X, LinkedIn, Telegram, WhatsApp, Pinterest), GSAP Morphing Pill Expand + Staggered Icon Cascade open/close animations, and Green Check + SVG Draw + Sonar Pulse Ring copy feedback.',
+          'Added a built-in Edit Inspiration modal in UITasteDetailModal to update category and description directly in Supabase.',
+          'Curated and imported 72 UI/UX, design, GitHub, 3D, Three.js, coding, and animation posts from Instagram Saved collections into UI/UX Tastes.'
+        ]
+      },
+      {
+        type: 'Fix',
+        title: 'Bug Fixes',
+        badgeClass: 'fix',
+        items: [
+          'Fixed Delete confirmation modal and Saved/Copy Link toast notifications being occluded behind UITasteDetailModal by portaling them above the modal backdrop (z-index: 999999).',
+          'Fixed Edit button in UITasteDetailModal closing the modal without opening an editor when onEdit was not provided.'
+        ]
+      }
+    ]
+  },
+  {
     version: '1.18.0',
     date: 'Tuesday, December 15, 2026',
     description: 'Polished the UI/UX Tastes filter bar with custom platform icons, GSAP Elastic Liquid Pill tabs, typewriter search & comment inputs, and a threaded comment system in the post preview.',

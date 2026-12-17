@@ -55,6 +55,14 @@ const IconWeb = () => (
   <img src={iconWebPng} alt="" width={15} height={15} style={{ objectFit: 'contain', display: 'block', imageRendering: '-webkit-optimize-contrast' }} draggable={false} />
 );
 
+const IconAgentUX = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 2L2 7l10 5 10-5-10-5z" />
+    <path d="M2 17l10 5 10-5" />
+    <path d="M2 12l10 5 10-5" />
+  </svg>
+);
+
 export const PLATFORM_TABS = [
   { id: 'all', label: 'All', icon: IconAll },
   { id: 'Instagram', label: 'Instagram', icon: IconInstagram },
@@ -64,6 +72,7 @@ export const PLATFORM_TABS = [
   { id: 'Behance', label: 'Behance', icon: IconBehance },
   { id: 'Pinterest', label: 'Pinterest', icon: IconPinterest },
   { id: 'Web', label: 'Web', icon: IconWeb },
+  { id: 'AgentUX', label: 'AgentUX', icon: IconAgentUX },
 ];
 
 export const UI_TASTES_CATEGORIES = [

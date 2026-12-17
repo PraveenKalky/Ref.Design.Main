@@ -6,6 +6,7 @@ import {
   getGlyphCategory,
 } from './glyphs-data';
 import './glyphs-section.css';
+import PillTabs from '../../components/filter-bar/PillTabs';
 
 const GlyphsSection = ({ font }) => {
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'symbols'
@@ -191,20 +192,15 @@ const GlyphsSection = ({ font }) => {
               )}
             </div>
 
-            <div className="glyphs-tab-group">
-              <button
-                className={`glyphs-tab ${activeTab === 'all' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('all')}
-              >
-                All
-              </button>
-              <button
-                className={`glyphs-tab ${activeTab === 'symbols' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('symbols')}
-              >
-                Symbols
-              </button>
-            </div>
+            <PillTabs
+              tabs={[
+                { id: 'all', label: 'All' },
+                { id: 'symbols', label: 'Symbols' },
+              ]}
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              ariaLabel="Glyphs filter"
+            />
           </div>
         </div>
 

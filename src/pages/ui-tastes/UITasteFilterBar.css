@@ -35,9 +35,17 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+.ui-taste-bottom-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .ui-taste-top-left::-webkit-scrollbar {
@@ -193,6 +201,7 @@
 }
 [data-theme="dark"] .ui-taste-tab-btn:hover {
   background: #1a1a1a;
+  color: #ffffff;
 }
 [data-theme="dark"] .ui-taste-tab-btn.is-active {
   background: #333333;
@@ -835,3 +844,288 @@
   line-height: 1.2;
 }
 
+
+
+/* ═══════════════════════════════════════════════════════════════
+   3-ROW EDITORIAL FILTER BAR (Underline Tabs + Tags Strip + Status)
+   ═══════════════════════════════════════════════════════════════ */
+.ui-taste-filter-bar--editorial {
+  gap: 20px;
+}
+
+.ui-taste-underline-tabs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.ui-taste-underline-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ui-taste-underline-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 2px 10px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #6b7280;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.ui-taste-underline-tab:hover {
+  color: #111111;
+}
+
+.ui-taste-underline-tab.is-active {
+  color: #111111;
+  font-weight: 600;
+}
+
+.ui-taste-underline-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: #111111;
+}
+
+[data-theme="dark"] .ui-taste-underline-tab {
+  color: #8e8e93;
+}
+
+[data-theme="dark"] .ui-taste-underline-tab:hover,
+[data-theme="dark"] .ui-taste-underline-tab.is-active {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .ui-taste-underline-tab.is-active::after {
+  background: #ffffff;
+}
+
+.ui-taste-search-pill--wide {
+  min-width: 300px;
+  max-width: 400px;
+}
+
+@media (max-width: 900px) {
+  .ui-taste-search-pill--wide {
+    min-width: 220px;
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Row 2: TAGS Strip */
+.ui-taste-tags-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ui-taste-tags-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #8e8e93;
+  flex-shrink: 0;
+}
+
+.ui-taste-tags-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-right: 24px;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+}
+
+.ui-taste-tags-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.ui-taste-tag-chip {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  border: none;
+  outline: none;
+  background: var(--ui-taste-control-bg, #f0f0f0);
+  color: #4b5563;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.ui-taste-tag-chip:hover {
+  background: #e5e5ea;
+  color: #111111;
+}
+
+.ui-taste-tag-chip.is-selected {
+  background: #111111;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .ui-taste-tag-chip {
+  background: #1c1c1e;
+  color: #a1a1aa;
+}
+
+[data-theme="dark"] .ui-taste-tag-chip:hover {
+  background: #2c2c2e;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .ui-taste-tag-chip.is-selected {
+  background: #ffffff;
+  color: #111111;
+}
+
+.ui-taste-count-text--editorial {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #6b7280;
+}
+
+[data-theme="dark"] .ui-taste-count-text--editorial {
+  color: #a1a1aa;
+}
+
+/* GSAP Sliding Pill Tabs Track */
+.ui-taste-tabs-track--gsap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 3px;
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ui-taste-tabs-track--gsap::-webkit-scrollbar {
+  display: none;
+}
+
+.ui-taste-active-pill {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: calc(100% - 6px);
+  border-radius: 9999px;
+  background: #ffffff;
+  z-index: 0;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .ui-taste-active-pill {
+  background: #2c2c2e;
+}
+
+.ui-taste-tabs-track--gsap .ui-taste-tab-btn {
+  position: relative;
+  z-index: 1;
+  height: 34px;
+  background: transparent !important;
+  flex-shrink: 0;
+}
+
+.ui-taste-custom-placeholder {
+  position: absolute;
+  left: 38px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13.5px;
+  color: #888888;
+  pointer-events: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  z-index: 1;
+}
+
+.ui-taste-typewriter-cursor {
+  display: inline-block;
+  width: 1.5px;
+  height: 14px;
+  background: #111111;
+  margin-left: 2px;
+  animation: uiTasteCursorBlink 0.9s infinite;
+}
+
+[data-theme="dark"] .ui-taste-typewriter-cursor {
+  background: #ffffff;
+}
+
+@keyframes uiTasteCursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.ui-taste-filters-popover {
+  width: 340px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ui-taste-popover-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ui-taste-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #888888;
+}
+
+.ui-taste-popover-reset {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: #e5484d;
+  cursor: pointer;
+}
+
+.ui-taste-popover-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

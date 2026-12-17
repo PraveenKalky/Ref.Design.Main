@@ -1,0 +1,395 @@
+/* Scoped VEKTOR LAB WebGL Curved-Gallery Hero (no outlines, borders, or strokes) */
+
+.vl-hero {
+  --vl-txt: #e7e4ee;
+  --vl-mute: rgba(231, 228, 238, 0.56);
+  --vl-label: rgba(231, 228, 238, 0.62);
+  --vl-rule: rgba(231, 228, 238, 0.5);
+  --vl-base: #0f0e14;
+
+  position: relative;
+  width: 100%;
+  height: calc(100dvh - 80px);
+  min-height: 540px;
+  overflow: hidden;
+  background: var(--vl-base);
+  color: var(--vl-txt);
+  font-family: 'JetBrains Mono', monospace;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.vl-hero.vl-theme-light {
+  --vl-txt: #14131a;
+  --vl-mute: rgba(20, 19, 26, 0.56);
+  --vl-label: rgba(20, 19, 26, 0.64);
+  --vl-rule: rgba(20, 19, 26, 0.42);
+  --vl-base: #f5f5f9;
+}
+
+.vl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.vl-labels-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vl-card-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0% 100%;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: max(9px, 0.74vw);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vl-label);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+/* Shared small UI link / button style with .45s cubic-bezier(.16,1,.3,1) underline */
+.vl-ui-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 2px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: max(9px, 0.74vw);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vl-txt);
+  cursor: pointer;
+}
+
+.vl-ui-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vl-ui-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.vl-grid-btn {
+  position: absolute;
+  left: 2.4%;
+  top: 3.8%;
+  z-index: 4;
+}
+
+/* Spinning cross video */
+.vl-cross-btn {
+  position: absolute;
+  left: 50%;
+  top: 76%;
+  transform: translate(-50%, -50%);
+  width: 16vw;
+  aspect-ratio: 1912 / 1080;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 3;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vl-cross-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: screen;
+}
+
+.vl-theme-light .vl-cross-video {
+  filter: invert(1);
+  mix-blend-mode: multiply;
+}
+
+/* Giant scrambling title */
+.vl-title {
+  position: absolute;
+  left: 29%;
+  top: 85.7%;
+  transform: translateY(-50%);
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 4.5vw;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: pre;
+  color: var(--vl-txt);
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1px rule + 1x7px sliding tick */
+.vl-rule {
+  position: absolute;
+  left: 57.1%;
+  top: 89.7%;
+  width: 13.8%;
+  height: 1px;
+  background: var(--vl-rule);
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vl-rule-tick {
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 7px;
+  background: var(--vl-txt);
+  transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vl-faded {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* SFX toggle */
+.vl-sfx-btn {
+  position: absolute;
+  left: 1.8%;
+  bottom: 3.2%;
+  z-index: 4;
+}
+
+.vl-speaker-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Palette stack */
+.vl-palette-list {
+  position: absolute;
+  right: 1.8%;
+  bottom: 3.2%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  z-index: 4;
+}
+
+.vl-palette-item {
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: max(8px, 0.66vw);
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vl-txt);
+  opacity: 0.6;
+  cursor: pointer;
+  text-align: right;
+  transition: opacity 0.2s ease;
+}
+
+.vl-palette-item:hover,
+.vl-palette-item.active {
+  opacity: 1;
+}
+
+/* Detail Overlay */
+.vl-overlay {
+  --vl-txt: #e7e4ee;
+  --vl-mute: rgba(231, 228, 238, 0.56);
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 14, 20, 0.92);
+  color: var(--vl-txt);
+  font-family: 'JetBrains Mono', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5vw;
+  clip-path: inset(50% 0 50% 0);
+  transition: clip-path 0.7s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+.vl-overlay.vl-theme-light {
+  --vl-txt: #14131a;
+  --vl-mute: rgba(20, 19, 26, 0.56);
+  background: rgba(245, 245, 249, 0.94);
+}
+
+.vl-overlay.open {
+  clip-path: inset(0 0 0 0);
+}
+
+.vl-overlay-close {
+  position: absolute;
+  top: 3.5%;
+  right: 3.5%;
+}
+
+.vl-overlay-grid {
+  width: 100%;
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 5vw;
+}
+
+.vl-overlay-media {
+  position: relative;
+  height: 70vh;
+  aspect-ratio: 0.68;
+  border-radius: 0.6vw;
+  overflow: hidden;
+  background: #0b0b0f;
+}
+
+.vl-overlay-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vl-overlay-blocks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+  pointer-events: none;
+}
+
+.vl-overlay-block {
+  background: rgb(11, 11, 15);
+  opacity: 1;
+  transition: opacity 0.22s ease-out;
+}
+
+.vl-overlay-block.vanish {
+  opacity: 0;
+}
+
+.vl-overlay-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.vl-overlay-num {
+  font-size: max(9px, 0.74vw);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vl-mute);
+}
+
+.vl-overlay-title {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 4.5vw;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--vl-txt);
+}
+
+.vl-overlay-desc {
+  margin: 0;
+  max-width: 44ch;
+  font-size: max(13px, 1vw);
+  line-height: 1.7;
+  color: var(--vl-mute);
+}
+
+/* Responsive (<760px) */
+@media (max-width: 759px) {
+  .vl-grid-btn {
+    left: 6%;
+    top: 3.6%;
+  }
+
+  .vl-sfx-btn {
+    left: 6%;
+    bottom: 3.4%;
+  }
+
+  .vl-palette-list {
+    right: 6%;
+    bottom: 3.4%;
+  }
+
+  .vl-title {
+    left: 6%;
+    top: 82%;
+    font-size: 10vw;
+  }
+
+  .vl-rule {
+    left: 6%;
+    top: 89%;
+    width: 50%;
+  }
+
+  .vl-cross-btn {
+    width: 46vw;
+    top: 70%;
+  }
+
+  .vl-overlay {
+    padding: 8vw 6vw;
+    overflow-y: auto;
+  }
+
+  .vl-overlay-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .vl-overlay-media {
+    height: auto;
+    width: 68vw;
+    max-width: 300px;
+    margin: 0 auto;
+    border-radius: 10px;
+  }
+
+  .vl-overlay-title {
+    font-size: 10vw;
+  }
+}

@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { FONT_CATEGORY_COUNTS, initialFontsData } from '../data/fontsData';
 import { useFonts } from '../hooks/useFonts';
 import { useSavedFonts } from '../hooks/useSavedFonts';
+import { useEditorialCurtainScroll } from '@/hooks/useEditorialCurtainScroll';
 
 const getShortDescription = (fontName) => {
   const descriptions = {
@@ -514,6 +515,7 @@ const Fonts = () => {
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [selectedSort, setSelectedSort] = useState("Most recent first");
   const sortDropdownRef = useRef(null);
+  const cardsContainerRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -573,6 +575,19 @@ const Fonts = () => {
         : `${baseFont.name} ${Math.floor(globalIndex / safeFontsSource.length) + 1}`
     };
   });
+
+  useEditorialCurtainScroll(
+    cardsContainerRef,
+    {
+      cardSelector: '.font-card',
+      mediaSelector: null,
+      innerSelector: null,
+      radius: '14px',
+      batchMax: 4,
+      enabled: paginatedCards.length > 0,
+    },
+    [currentPage, viewMode, selectedCategories.length]
+  );
 
   return (
     <div className="fonts-page">
@@ -743,7 +758,7 @@ const Fonts = () => {
               </div>
             </div>
 
-            <div key={currentPage} className={`fonts-cards-container ${viewMode === 'grid' ? 'grid-view' : ''}`}>
+            <div key={currentPage} ref={cardsContainerRef} className={`fonts-cards-container ${viewMode === 'grid' ? 'grid-view' : ''}`}>
               {paginatedCards.map(font => (
                 <FontCard
                     key={font.id}

@@ -23,6 +23,7 @@ import {
   deleteTasteFromDB 
 } from '../../utils/tasteActions';
 import { PlatformIcon } from '../../utils/platformIcons';
+import { uiSounds } from '@/lib/sounds/ui';
 import { UI_TASTES_CATEGORIES } from './UITasteFilterBar';
 import { useAuth } from '../../context/AuthContext';
 import Modal, { ConfirmationModal } from '../../components/modal/Modal';
@@ -147,7 +148,9 @@ export default function UITasteCard({
     if (isEphemeralInstagram) {
       let isMounted = true;
       const resolveUrl = async () => {
-        setIsReResolving(true);
+        if (!localMediaUrl) {
+          setIsReResolving(true);
+        }
         try {
           const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://ciquazqdnbwsxuomdmci.supabase.co';
           const res = await fetch(`${supabaseUrl}/functions/v1/telegram-bot`, {
@@ -232,8 +235,10 @@ export default function UITasteCard({
     const { error } = await updateTasteInDB(post, { title: updatedTitle });
 
     if (error) {
+      uiSounds.error();
       if (onToast) onToast('Failed to rename post', 'error');
     } else {
+      uiSounds.success();
       if (onUpdatePost) {
         onUpdatePost(post.id, { username: updatedTitle, title: updatedTitle });
       }
@@ -257,8 +262,10 @@ export default function UITasteCard({
     const { error } = await updateTasteInDB(post, updates);
 
     if (error) {
+      uiSounds.error();
       if (onToast) onToast('Failed to update post', 'error');
     } else {
+      uiSounds.success();
       if (onUpdatePost) {
         onUpdatePost(post.id, {
           username: updates.title,
@@ -280,9 +287,11 @@ export default function UITasteCard({
     const { error } = await deleteTasteFromDB(post);
 
     if (error) {
+      uiSounds.error();
       if (onToast) onToast('Failed to delete post: ' + (error.message || 'database error'), 'error');
       setIsSubmitting(false);
     } else {
+      uiSounds.trash();
       if (onDeletePost) {
         onDeletePost(post.id);
       }
@@ -391,7 +400,7 @@ export default function UITasteCard({
             alt={displayName} 
             className="taste-card-image" 
             onError={handleImageError}
-            loading="lazy"
+            decoding="async"
           />
         )}
 

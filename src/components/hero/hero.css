@@ -30,7 +30,7 @@
 
 .hero-center-content {
     position: absolute;
-    top: calc(50% + 150px); /* Safely offsets the fixed radius to balance the hero vertically */
+    top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     text-align: center;
@@ -259,10 +259,78 @@
     }
 }
 
+/* Clothesline Gallery Hero Layout */
+.hero--clothesline {
+    flex-direction: column;
+    justify-content: flex-start;
+    height: auto;
+    min-height: 0;
+    padding-top: 28px;
+    padding-bottom: 0;
+    overflow: hidden;
+}
+
+.hero-center-content--above {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    margin: 0 auto;
+    padding: 0 24px;
+    flex-shrink: 0;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.hero-center-content--above > * {
+    pointer-events: auto;
+}
+
+.hero-clothesline-stage {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: clamp(390px, 48vh, 450px);
+    margin-top: -96px;
+    overflow: hidden;
+}
+
+.hero-clothesline-stage .clothesline-gallery__stage {
+    overflow: visible;
+}
+
+.hero-clothesline-stage .clothesline-gallery__print {
+    perspective: 900px;
+    transform-style: preserve-3d;
+}
+
+.hero-clothesline-stage .clothesline-gallery:focus-visible {
+    outline: none;
+}
+
+.hero-clothesline-stage .clothesline-gallery__image {
+    border-radius: 0;
+    will-change: transform, opacity;
+    transform-style: preserve-3d;
+}
+
 /* Mobile Adjustments */
 @media (max-width: 768px) {
     .hero {
         padding: 80px 20px;
+    }
+
+    .hero.hero--clothesline {
+        height: auto;
+        min-height: 0;
+        padding: 16px 0 0;
+    }
+
+    .hero-clothesline-stage {
+        flex: none;
+        height: 320px;
+        min-height: 320px;
+        margin-top: 0;
     }
     
     .hero-content {

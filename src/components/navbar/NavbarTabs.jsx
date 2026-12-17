@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import MegaMenu from './MegaMenu';
 import { megaMenuData, MEGA_MENU_LINKS } from './mega-menu-data';
+import { uiSounds } from '@/lib/sounds/ui';
 
 const ShuffleLabel = ({ text }) => (
   <span className="nav-label">
@@ -29,7 +30,7 @@ const NavbarTabs = () => {
     const navLinks = [
         { name: 'Home',        path: '/'      },
         { name: 'Websites',    path: '/websites' },
-        { name: 'Apps',        path: '/'      },
+        { name: 'Apps',        path: '/apps'  },
         { name: 'Sections',    path: '/sections' },
         { name: 'Fonts',       path: '/fonts' },
         { name: 'UI/UX Tastes',path: '/ui-tastes' },
@@ -87,6 +88,8 @@ const NavbarTabs = () => {
             setActiveLink('Fonts');
         } else if (location.pathname.startsWith('/websites')) {
             setActiveLink('Websites');
+        } else if (location.pathname.startsWith('/apps')) {
+            setActiveLink('Apps');
         } else if (location.pathname.startsWith('/sections')) {
             setActiveLink('Sections');
         } else if (location.pathname === '/ui-tastes') {
@@ -94,7 +97,7 @@ const NavbarTabs = () => {
         } else if (location.pathname === '/skills') {
             setActiveLink('Skills');
         } else if (location.pathname === '/') {
-            const homeLinks = ['Home', 'Apps', 'Resources'];
+            const homeLinks = ['Home', 'Resources'];
             if (!homeLinks.includes(activeLink)) {
                 setActiveLink('Home');
             }
@@ -119,6 +122,9 @@ const NavbarTabs = () => {
 
     /* ── Click handler — navigate + close mega menu ── */
     const handleClick = (item) => {
+        if (activeLink !== item.name) {
+            uiSounds.navigate();
+        }
         setActiveLink(item.name);
         setActiveMenu(null);
         navigate(item.path);

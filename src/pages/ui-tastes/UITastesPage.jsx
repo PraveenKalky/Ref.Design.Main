@@ -16,6 +16,8 @@ import { deleteMultipleTastesFromDB, parseSocialPost } from '../../utils/tasteAc
 import { getDisplayImageUrl } from '../../utils/mediaUtils';
 import { useAuth } from '../../context/AuthContext';
 import { ConfirmationModal } from '../../components/modal/Modal';
+import { uiSounds } from '@/lib/sounds/ui';
+import { useEditorialCurtainScroll } from '@/hooks/useEditorialCurtainScroll';
 
 export default function UITastesPage({ savedItems, toggleSave }) {
   const [posts, setPosts] = useState([]);
@@ -67,6 +69,7 @@ export default function UITastesPage({ savedItems, toggleSave }) {
   }, [showBulkDeleteModal, isDeletingBulk]);
 
   // Discovery Filter State (Category, Type, Tag matching approved layout)
+  const gridRef = useRef(null);
   const [activePlatform, setActivePlatform] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedCategories, setSelectedCategories] = useState([]);
@@ -285,6 +288,7 @@ export default function UITastesPage({ savedItems, toggleSave }) {
         } else if (edgeData?.status === 'error') {
           throw new Error(`Insert failed: ${edgeData.message}`);
         } else if (edgeData?.status === 'success') {
+          uiSounds.success();
           addToast('Post added successfully!', 'success');
           fetchPosts();
         }
@@ -299,6 +303,7 @@ export default function UITastesPage({ savedItems, toggleSave }) {
         } else if (edgeData?.status === 'error') {
           throw new Error(`Scraper failed: ${edgeData.message}`);
         } else if (edgeData?.status === 'success') {
+          uiSounds.success();
           addToast('Post added successfully!', 'success');
           fetchPosts();
         } else {
@@ -307,6 +312,7 @@ export default function UITastesPage({ savedItems, toggleSave }) {
       }
     } catch (err) {
       console.error('[handleAddPost] Error:', err);
+      uiSounds.error();
       addToast(err.message || 'Failed to parse page metadata. Please try again.', 'error');
     } finally {
       setIsFetching(false);
@@ -462,19 +468,23 @@ export default function UITastesPage({ savedItems, toggleSave }) {
       const next = new Set(prev);
       if (next.has(postId)) {
         next.delete(postId);
+        uiSounds.pop();
       } else {
         next.add(postId);
+        uiSounds.snap();
       }
       return next;
     });
   };
 
   const handleSelectAllFiltered = () => {
+    uiSounds.snap();
     const allIds = filteredPosts.map(p => p.id);
     setSelectedIds(new Set(allIds));
   };
 
   const handleDeselectAll = () => {
+    uiSounds.pop();
     setSelectedIds(new Set());
   };
 
@@ -494,6 +504,7 @@ export default function UITastesPage({ savedItems, toggleSave }) {
       const { count: deletedCount, error } = await deleteMultipleTastesFromDB(postsToDelete);
       if (error) throw error;
 
+      uiSounds.trash();
       setPosts(prev => prev.filter(p => !selectedIds.has(p.id)));
       setSelectedIds(new Set());
       setIsSelectMode(false);
@@ -501,11 +512,33 @@ export default function UITastesPage({ savedItems, toggleSave }) {
       addToast(`Deleted ${count} ${count === 1 ? 'post' : 'posts'} successfully`, 'success');
     } catch (err) {
       console.error('Error during bulk deletion:', err);
+      uiSounds.error();
       addToast('Failed to delete selected posts. Please try again.', 'error');
     } finally {
       setIsDeletingBulk(false);
     }
   };
+
+  useEditorialCurtainScroll(
+    gridRef,
+    {
+      cardSelector: '.taste-card:not(.taste-card-skeleton)',
+      mediaSelector: '.taste-card-media-wrapper',
+      innerSelector: '.taste-card-image',
+      radius: '16px',
+      batchMax: 4,
+      enabled: filteredPosts.length > 0,
+    },
+    [
+      filteredPosts.length > 0,
+      activePlatform,
+      selectedCategory,
+      selectedCategories.join(','),
+      selectedType,
+      searchQuery,
+      sortBy,
+    ]
+  );
 
   return (
     <div className={`ui-tastes-page ${isSelectMode ? 'has-active-select-mode' : ''}`}>
@@ -562,7 +595,7 @@ export default function UITastesPage({ savedItems, toggleSave }) {
             </button>
           </div>
         ) : (
-          <div className="ui-tastes-grid">
+          <div className="ui-tastes-grid" ref={gridRef}>
             {filteredPosts.map(post => (
               <div key={post.id} className="ui-tastes-grid-item">
                 <UITasteCard 
@@ -700,7 +733,7 @@ export default function UITastesPage({ savedItems, toggleSave }) {
       />
 
       {/* Toast Notification Container */}
-      <div className="lm-toast-container">
+      <div className="lm-toast-container" style={{ zIndex: 999999 }}>
         <AnimatePresence>
           {toasts.map(toast => (
             <motion.div

@@ -15,14 +15,16 @@
   --input-bg: #F0F0F0;
   width: 100%;
   min-height: 100vh;
-  background-color: var(--background, #ffffff);
-  color: var(--text-color, #111111);
+  background-color: var(--dv-bg, #ffffff);
+  color: var(--dv-text, #111111);
   padding-bottom: 120px;
 }
 
 [data-theme="dark"] .ui-tastes-page {
   --ui-taste-control-bg: #1c1c1c;
   --input-bg: #1c1c1c;
+  background-color: var(--dv-bg, #111111);
+  color: var(--dv-text, #f0f0f0);
 }
 
 .ui-tastes-container {
@@ -266,9 +268,20 @@
   corner-shape: squircle;
   -webkit-corner-shape: squircle;
   overflow: hidden;
-  background-color: #f5f5f5;
+  background-color: transparent;
   cursor: pointer;
   transition: transform 0.25s ease;
+}
+
+.taste-card-media-wrapper img,
+.taste-card-media-wrapper video {
+  border-radius: inherit;
+  corner-shape: inherit;
+  -webkit-corner-shape: inherit;
+}
+
+[data-theme="dark"] .taste-card-media-wrapper {
+  background-color: #18181b;
 }
 
 .taste-card-media-wrapper:hover {

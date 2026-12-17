@@ -15,6 +15,7 @@ import { sanitizeSectionName } from '../../pages/admin/components/PageMediaUploa
 import { updateSectionTitleInDB, deleteSectionFromDB } from '../../utils/sectionActions';
 import { isVideoMedia } from '../../utils/mediaUtils';
 import Modal, { ConfirmationModal } from '../modal/Modal';
+import { useEditorialCurtainScroll } from '@/hooks/useEditorialCurtainScroll';
 import '../../components/navbar/login-modal.css';
 import './card-grid.css';
 
@@ -604,6 +605,7 @@ export const SectionCard = ({
 };
 
 export default function SectionsGrid({ selectedCategory }) {
+  const gridRef = useRef(null);
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
@@ -708,6 +710,19 @@ export default function SectionsGrid({ selectedCategory }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  useEditorialCurtainScroll(
+    gridRef,
+    {
+      cardSelector: '.section-card-container',
+      mediaSelector: '.section-card-image-wrapper',
+      innerSelector: '.section-card-image',
+      radius: '14px',
+      batchMax: 4,
+      enabled: !loading && !fetchError && currentCards.length > 0,
+    },
+    [currentPage, selectedCategory, columnCount, loading, sections.length > 0]
+  );
+
   if (fetchError) {
     return (
       <section className="card-grid-section" style={{ minHeight: '50vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'red' }}>
@@ -736,7 +751,7 @@ export default function SectionsGrid({ selectedCategory }) {
 
   return (
     <section className="card-grid-section">
-      <div className="sections-masonry-grid">
+      <div className="sections-masonry-grid" ref={gridRef}>
         {columns.map((colCards, colIdx) => (
           <div key={colIdx} className="sections-masonry-col">
             {colCards.map((sec) => (

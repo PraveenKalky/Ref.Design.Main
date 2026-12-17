@@ -18,6 +18,7 @@ import {
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { ConfirmationModal } from '../../components/modal/Modal';
+import { uiSounds } from '@/lib/sounds/ui';
 import './UITasteUploadModal.css';
 
 export const UI_TASTE_CATEGORIES = [
@@ -81,6 +82,16 @@ export default function UITasteUploadModal({
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const fileInputRef = useRef(null);
   const categoryDropdownRef = useRef(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      uiSounds.open();
+    } else if (!isOpen && wasOpenRef.current) {
+      uiSounds.close();
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
 
   // Close custom category dropdown when clicking outside
   useEffect(() => {
@@ -179,16 +190,19 @@ export default function UITasteUploadModal({
     if (!selectedFile) return;
 
     if (!selectedFile.type.startsWith('image/')) {
+      uiSounds.error();
       setErrorMsg('Please select an image file (PNG, JPG, WEBP, etc.)');
       return;
     }
 
     // Limit to 25MB max
     if (selectedFile.size > 25 * 1024 * 1024) {
+      uiSounds.error();
       setErrorMsg('Image size must be less than 25MB');
       return;
     }
 
+    uiSounds.drop();
     setErrorMsg('');
     setFile(selectedFile);
 
@@ -288,10 +302,12 @@ export default function UITasteUploadModal({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!file && !previewUrl) {
+      uiSounds.error();
       setErrorMsg('Please select or drop a screenshot image first.');
       return;
     }
 
+    uiSounds.send();
     setIsSubmitting(true);
     setErrorMsg('');
 
@@ -362,16 +378,20 @@ export default function UITasteUploadModal({
       }
 
       if (onUploadSuccess) {
+        uiSounds.success();
         onUploadSuccess({
           category,
           platform,
           url: cleanSourceUrl
         });
+      } else {
+        uiSounds.success();
       }
 
       forceClose();
     } catch (err) {
       console.error('[UITasteUploadDrawer] Error:', err);
+      uiSounds.error();
       setErrorMsg(err.message || 'Failed to save screenshot. Please try again.');
     } finally {
       setIsSubmitting(false);

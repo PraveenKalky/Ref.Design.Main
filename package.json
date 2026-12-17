@@ -20,12 +20,14 @@
     "framer-motion": "^12.38.0",
     "gsap": "^3.15.0",
     "lucide-react": "^0.263.1",
+    "matter-js": "^0.19.0",
     "opentype.js": "^2.0.0",
     "puppeteer": "^24.43.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.14.2",
-    "tailwind-merge": "^3.7.3"
+    "tailwind-merge": "^3.7.3",
+    "three": "^0.128.0"
   },
   "devDependencies": {
     "@types/react": "^18.2.15",

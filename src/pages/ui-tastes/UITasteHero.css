@@ -17,7 +17,9 @@
 .ui-taste-hero-carousel-stage {
   position: relative;
   width: 100%;
-  height: clamp(500px, calc(100vh - 170px), 680px);
+  height: calc(100vh - 80px);
+  height: calc(100dvh - 80px);
+  min-height: 520px;
   overflow: hidden;
 }
 
@@ -289,7 +291,9 @@ body.has-modal-open .ui-taste-ribbon-card {
   }
 
   .ui-taste-hero-carousel-stage {
-    height: 460px;
+    height: calc(100vh - 80px);
+    height: calc(100dvh - 80px);
+    min-height: 460px;
   }
 
   .ui-taste-hero-ribbon-stage {

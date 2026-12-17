@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import gsap from 'gsap';
+import PillTabs from '../../components/filter-bar/PillTabs';
 import { useEditorialCurtainScroll } from '@/hooks/useEditorialCurtainScroll';
 import { 
   ChevronDown, 
@@ -137,6 +139,37 @@ export default function SectionsPage() {
   const filterBarRef = useRef(null);
   const heroRef = useRef(null);
   const searchInputRef = useRef(null);
+
+  // 03 · Curtain Clip GSAP reveal on mount (leaves continuous carousel marquee untouched)
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
+    const ctx = gsap.context(() => {
+      gsap.from(
+        '.sections-hero-badge-wrap, .sections-hero-title, .sections-hero-desc, .sections-hero-cta-group',
+        {
+          clipPath: 'inset(0 0 100% 0)',
+          y: 20,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.12,
+          ease: 'power3.out',
+          clearProps: 'all',
+        }
+      );
+      if (heroEl.querySelector('.sections-hero-carousel')) {
+        gsap.from('.sections-hero-carousel', {
+          clipPath: 'inset(100% 0 0 0)',
+          opacity: 0,
+          duration: 0.9,
+          delay: 0.18,
+          ease: 'power3.out',
+          clearProps: 'all',
+        });
+      }
+    }, heroRef);
+    return () => ctx.revert();
+  }, []);
 
   // Filter & Search states
   const [isExpanded, setIsExpanded] = useState(false);
@@ -725,21 +758,15 @@ export default function SectionsPage() {
             >
               <ChevronDown size={16} strokeWidth={3} className="arrow-icon" />
             </button>
-            <div className="sections-tabs-track">
-              {SECTION_TABS.map(tab => (
-                <button 
-                  key={tab.id}
-                  className={`sections-tab-pill ${activeTab === tab.id ? 'active' : ''}`}
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    if (!isExpanded) setIsExpanded(true);
-                  }}
-                  type="button"
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            <PillTabs
+              tabs={SECTION_TABS}
+              activeTab={activeTab}
+              onTabChange={(tabId) => {
+                setActiveTab(tabId);
+                if (!isExpanded) setIsExpanded(true);
+              }}
+              ariaLabel="Section categories"
+            />
           </div>
 
           {/* Right Side: Search, Source Control, Sort, and Upload CTA */}

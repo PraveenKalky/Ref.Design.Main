@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SlidersHorizontal, ChevronUp, ChevronDown } from 'lucide-react';
 import CategoryFilterExpanded from '../filters/CategoryFilterExpanded';
+import PillTabs from './PillTabs';
 import './filter-bar.css';
 import { uiSounds } from '@/lib/sounds/ui';
 
@@ -18,7 +19,8 @@ const FilterBar = ({
         </button>
     ),
     selectedCategories = [],
-    setSelectedCategories = () => {}
+    setSelectedCategories = () => {},
+    tabVariant = 'pill'
 }) => {
     const [activeTab, setActiveTab] = useState(defaultActiveTab);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -38,22 +40,37 @@ const FilterBar = ({
                     >
                         <ChevronDown size={16} strokeWidth={3} className="arrow-icon" />
                     </button>
-                    {tabs.map(tab => (
-                        <button 
-                            key={tab.id}
-                            className={`filter-tab ${activeTab === tab.id ? 'active' : ''}`}
-                            onClick={() => {
-                                if (activeTab !== tab.id) uiSounds.select();
-                                setActiveTab(tab.id);
+                    {tabVariant === 'pill' ? (
+                        <PillTabs
+                            tabs={tabs}
+                            activeTab={activeTab}
+                            onTabChange={(tabId) => {
+                                if (activeTab !== tabId) uiSounds.select();
+                                setActiveTab(tabId);
                                 if (!isExpanded) {
                                     uiSounds.expand();
                                     setIsExpanded(true);
                                 }
                             }}
-                        >
-                            {tab.label}
-                        </button>
-                    ))}
+                        />
+                    ) : (
+                        tabs.map(tab => (
+                            <button 
+                                key={tab.id}
+                                className={`filter-tab ${activeTab === tab.id ? 'active' : ''}`}
+                                onClick={() => {
+                                    if (activeTab !== tab.id) uiSounds.select();
+                                    setActiveTab(tab.id);
+                                    if (!isExpanded) {
+                                        uiSounds.expand();
+                                        setIsExpanded(true);
+                                    }
+                                }}
+                            >
+                                {tab.label}
+                            </button>
+                        ))
+                    )}
                 </div>
                 <div className="filter-actions">
                     {rightElement}

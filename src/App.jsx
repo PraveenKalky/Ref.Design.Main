@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import Navbar from './components/navbar/Navbar';
 import Hero from './components/hero/Hero';
@@ -28,6 +28,26 @@ import { SoundProvider } from '@/lib/sounds';
 import { uiSounds } from '@/lib/sounds/ui';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+function RouteReveal({ children }) {
+  const location = useLocation();
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.48, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
+    }, containerRef);
+    return () => ctx.revert();
+  }, [location.pathname]);
+
+  return <div ref={containerRef}>{children}</div>;
+}
 
 function App() {
   const location = useLocation();
@@ -154,7 +174,9 @@ function App() {
                 toggleSound={toggleSound}
               />
               <ErrorBoundary>
-                <Outlet />
+                <RouteReveal>
+                  <Outlet />
+                </RouteReveal>
               </ErrorBoundary>
               <Footer />
             </>

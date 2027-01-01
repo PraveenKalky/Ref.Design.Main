@@ -23,6 +23,7 @@ export function detectPlatform(url = '', currentPlatform = '') {
   if (u.includes('twitter.com') || u.includes('x.com')) return 'X';
   if (u.includes('behance.net')) return 'Behance';
   if (u.includes('pinterest.com') || u.includes('pin.it')) return 'Pinterest';
+  if (u.includes('agentux.hirahul.xyz')) return 'AgentUX';
   if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube';
 
   // 2. Fallback to existing platform field if URL is manual/local or non-domain
@@ -34,6 +35,7 @@ export function detectPlatform(url = '', currentPlatform = '') {
     if (p === 'x' || p === 'twitter') return 'X';
     if (p === 'behance') return 'Behance';
     if (p === 'pinterest') return 'Pinterest';
+    if (p === 'agentux') return 'AgentUX';
     if (p === 'youtube') return 'YouTube';
     if (p === 'web' || p === 'website') return 'Web';
     return currentPlatform.charAt(0).toUpperCase() + currentPlatform.slice(1);

@@ -3,6 +3,30 @@ import './Changelog.css';
 
 const changelogData = [
   {
+    version: '1.20.0',
+    date: 'Friday, January 1, 2027',
+    description: 'Redesigned UI/UX Tastes category filter pills with colorful duotone icons, localized icon glow, two-finger horizontal trackpad scrolling, and an AgentUX platform tab.',
+    groups: [
+      {
+        type: 'New',
+        title: 'Features',
+        badgeClass: 'new',
+        items: [
+          'Added 36 UI/UX Tastes category/tag pills with custom 14x14 duotone SVG icons and localized icon glow.',
+          'Added an AgentUX platform tab next to Web in UITasteFilterBar and imported AgentUX prototypes, links, and references.'
+        ]
+      },
+      {
+        type: 'Improvement',
+        title: 'Enhancements',
+        badgeClass: 'improvement',
+        items: [
+          'Updated UI/UX Tastes tag pills to 32px capsule geometry (border-radius: 9999px) with light/dark theme states and mouse-wheel + two-finger horizontal scrolling.'
+        ]
+      }
+    ]
+  },
+  {
     version: '1.19.0',
     date: 'Wednesday, December 16, 2026',
     description: 'Redesigned the UI/UX Tastes Share modal with GSAP Morphing Pill & Staggered Icon Cascade animations, SVG stroke-draw copy feedback, built-in Edit Inspiration modal, and curated Instagram collection imports.',
